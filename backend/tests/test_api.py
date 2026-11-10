@@ -284,5 +284,60 @@ class HealthyWayGlobalAPITestCase(unittest.TestCase):
         self.assertEqual(audit_res.status_code, 200)
         self.assertGreater(len(audit_res.json()), 0)
 
+    def test_08_invoice_picklist_and_reconciliation(self):
+        # 1. Fetch any existing order
+        admin_login = client.post("/api/v1/auth/login", json={
+            "identifier": "admin@healthywayglobal.ng",
+            "password": "AdminPassword@2026"
+        })
+        token = admin_login.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        orders_res = client.get("/api/v1/orders", headers=headers)
+        self.assertEqual(orders_res.status_code, 200)
+        orders = orders_res.json()
+        self.assertGreater(len(orders), 0)
+        order_num = orders[0]["order_number"]
+
+        # 2. Get Invoice (FR-CUST-01)
+        inv_res = client.get(f"/api/v1/orders/{order_num}/invoice", headers=headers)
+        self.assertEqual(inv_res.status_code, 200)
+        inv_data = inv_res.json()
+        self.assertIn("invoice_number", inv_data)
+        self.assertEqual(inv_data["company_name"], "Healthy Way Global Limited")
+
+        # 3. Get Warehouse Picklist (FR-ORD-03)
+        pick_res = client.get(f"/api/v1/orders/{order_num}/picklist", headers=headers)
+        self.assertEqual(pick_res.status_code, 200)
+        pick_data = pick_res.json()
+        self.assertIn("items", pick_data)
+        self.assertGreater(len(pick_data["items"]), 0)
+        self.assertIn("bin_location", pick_data["items"][0])
+
+        # 4. Trigger Expired Reservation Reconciler (FR-INV-02)
+        rec_res = client.post("/api/v1/checkout/reconcile-expired-reservations")
+        self.assertEqual(rec_res.status_code, 200)
+        self.assertTrue(rec_res.json()["success"])
+
+        # 5. Wishlist toggle & fetch (FR-CUST-03)
+        prod_res = client.get("/api/v1/products")
+        first_p_id = prod_res.json()[0]["id"]
+        wish_res = client.post(f"/api/v1/auth/wishlist/{first_p_id}", headers=headers)
+        self.assertEqual(wish_res.status_code, 200)
+        self.assertTrue(wish_res.json()["is_saved"])
+
+        get_wish = client.get("/api/v1/auth/wishlist", headers=headers)
+        self.assertEqual(get_wish.status_code, 200)
+        self.assertGreater(len(get_wish.json()), 0)
+
+        # 6. Verify OTP (FR-AUTH-03)
+        otp_res = client.post("/api/v1/auth/verify-otp", json={
+            "identifier": "admin@healthywayglobal.ng",
+            "otp_code": "849201"
+        })
+        self.assertEqual(otp_res.status_code, 200)
+        self.assertIn("access_token", otp_res.json())
+
 if __name__ == "__main__":
     unittest.main()
+

@@ -262,3 +262,4 @@ def merge_guest_cart(
         db.refresh(user_cart)
 
     return build_cart_response(user_cart)
+

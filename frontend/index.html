@@ -113,6 +113,13 @@
             <span id="compareCountBadge" class="bg-brand-600 text-white rounded-full text-[10px] w-4 h-4 inline-flex items-center justify-center font-bold">0</span>
           </button>
 
+          <!-- Wishlist Button (FR-CUST-03) -->
+          <button onclick="window.openWishlistModal()" class="relative flex items-center gap-1 px-3 py-2 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-slate-100 transition-colors text-xs font-medium" title="Saved Wishlist Items">
+            <span>❤️</span>
+            <span class="hidden sm:inline">Saved</span>
+            <span id="wishlistCountBadge" class="bg-rose-500 text-white rounded-full text-[10px] w-4 h-4 inline-flex items-center justify-center font-bold">0</span>
+          </button>
+
           <!-- User Account / Auth -->
           <div class="relative">
             <button id="userAuthBtn" onclick="window.handleAuthBtnClick()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-xs font-medium">
@@ -379,6 +386,20 @@
     </div>
 
   </main>
+
+  <!-- Recently Viewed Equipment (FR-DISC-05) -->
+  <section id="recentlyViewedSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full border-t border-slate-200">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+        <span>🕒</span>
+        <span>Recently Viewed Recovery Equipment</span>
+      </h3>
+      <span class="text-xs text-slate-400">Tracked in local session</span>
+    </div>
+    <div id="recentlyViewedGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <!-- Injected via JS -->
+    </div>
+  </section>
 
   <!-- Slide-Over Shopping Cart Drawer -->
   <div id="cartDrawer" class="fixed inset-0 z-50 pointer-events-none hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
@@ -874,6 +895,167 @@
     </div>
   </div>
 
+  <!-- Customer Self-Service Account Portal (FR-CUST-01) -->
+  <div id="customerAccountModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeAccountModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-brand-700 text-white font-black text-lg flex items-center justify-center" id="accountModalAvatar">
+            C
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-slate-900" id="accountModalName">Customer Account</h3>
+            <p class="text-xs text-slate-500" id="accountModalEmail">user@example.com</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.logoutUser()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold transition-colors">
+            Sign Out
+          </button>
+          <button onclick="window.closeAccountModal()" class="text-slate-400 hover:text-slate-600 p-1">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Account Portal Tabs -->
+      <div class="flex border-b border-slate-200 gap-4 mb-6 text-xs font-bold">
+        <button onclick="window.switchAccountTab('orders')" id="tabBtnOrders" class="pb-2.5 border-b-2 border-brand-600 text-brand-700">
+          📦 My Orders & Invoices
+        </button>
+        <button onclick="window.switchAccountTab('returns')" id="tabBtnReturns" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          🔄 7-Day Returns (RMA)
+        </button>
+        <button onclick="window.switchAccountTab('addresses')" id="tabBtnAddresses" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          📍 Delivery Addresses
+        </button>
+        <button onclick="window.switchAccountTab('wishlist')" id="tabBtnWishlist" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          ❤️ Saved Wishlist
+        </button>
+      </div>
+
+      <!-- Tab Contents -->
+      <div id="accountTabContent" class="space-y-4">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Commercial Printable Invoice Modal (FR-CUST-01) -->
+  <div id="invoiceModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="window.closeInvoiceModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-8">
+      
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6 print:hidden">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">OFFICIAL COMMERCIAL INVOICE</span>
+        <div class="flex gap-2">
+          <button onclick="window.printInvoice()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5">
+            <span>🖨️</span> Print / Save PDF
+          </button>
+          <button onclick="window.closeInvoiceModal()" class="text-slate-400 hover:text-slate-600 p-1">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="invoicePrintArea" class="space-y-6 text-xs text-slate-800">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Warehouse Picklist Modal (FR-ORD-03) -->
+  <div id="picklistModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="window.closePicklistModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-8">
+      
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+        <div>
+          <span class="px-2 py-0.5 bg-slate-900 text-white text-[10px] font-bold rounded">WAREHOUSE OPERATIONS</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1">Digital Order Picklist & Bin Locations</h3>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="window.printPicklist()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold">
+            🖨️ Print
+          </button>
+          <button onclick="window.closePicklistModal()" class="text-slate-400 hover:text-slate-600 p-1">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="picklistPrintArea" class="space-y-4 text-xs">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Wishlist Modal (FR-CUST-03) -->
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeWishlistModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>❤️</span>
+          <span>Saved Wishlist Equipment</span>
+        </h3>
+        <button onclick="window.closeWishlistModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="wishlistItemsContainer" class="space-y-3">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- OTP Verification Modal (FR-AUTH-03) -->
+  <div id="otpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md"></div>
+    <div class="relative bg-white rounded-3xl max-w-sm w-full shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8 text-center space-y-4">
+      
+      <div class="w-14 h-14 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center text-2xl mx-auto shadow-sm">
+        📱
+      </div>
+
+      <div>
+        <h3 class="text-lg font-black text-slate-900">Verify Nigerian Phone</h3>
+        <p class="text-xs text-slate-500 mt-1">We sent a 6-digit cryptographic OTP to your phone & email.</p>
+      </div>
+
+      <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-[11px] text-amber-800 font-semibold">
+        ⚡ Demo Code: <strong class="font-mono text-xs">849201</strong> (Or click Auto-Fill)
+      </div>
+
+      <div class="space-y-3">
+        <input 
+          type="text" 
+          id="otpCodeInput" 
+          maxlength="6" 
+          placeholder="8 4 9 2 0 1" 
+          class="w-full text-center tracking-[0.5em] font-mono text-2xl font-black py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+        >
+        <div class="flex gap-2">
+          <button onclick="document.getElementById('otpCodeInput').value='849201'" class="flex-1 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs">
+            Auto-Fill
+          </button>
+          <button onclick="window.submitOtpVerification()" class="flex-1 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg text-xs">
+            Verify & Sign In
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
 
@@ -936,3 +1118,4 @@
   <script src="/static/app.js"></script>
 </body>
 </html>
+

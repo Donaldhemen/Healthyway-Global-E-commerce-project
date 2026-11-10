@@ -123,3 +123,4 @@ PYTHONPATH=backend .venv/bin/python backend/tests/test_api.py
 3. **Paystack Gateway Integration**: Supports Cards, Virtual Bank Transfer (NIBSS Instant Settlement), and USSD.
 4. **Logistics & GIGL Waybill Booking**: Generates tracking numbers (e.g. `GIGL-LOS-...`) and public milestone timelines.
 5. **Back-Office Management Console**: Real-time sales metrics in NGN, low-stock alerts, one-click replenishment, and regulatory compliance audit logs.
+

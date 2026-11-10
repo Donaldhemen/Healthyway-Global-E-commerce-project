@@ -1,6 +1,6 @@
 import uuid
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional, List
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
@@ -17,6 +17,45 @@ from app.schemas import (
 from app.auth import get_optional_current_user
 
 router = APIRouter(prefix="/api/v1/checkout", tags=["Checkout & Shipping"])
+
+def reconcile_expired_reservations(db: Session) -> int:
+    cutoff = datetime.utcnow() - timedelta(minutes=settings.STOCK_RESERVATION_MINUTES)
+    expired_orders = db.query(Order).filter(
+        Order.order_status == "PENDING_PAYMENT",
+        Order.created_at < cutoff
+    ).all()
+    reconciled_count = 0
+
+    for ord in expired_orders:
+        for item in ord.items:
+            v = item.variant
+            if v and v.inventory:
+                inv = v.inventory
+                inv.quantity_reserved = max(0, inv.quantity_reserved - item.quantity)
+                db.add(InventoryTransaction(
+                    inventory_id=inv.id,
+                    transaction_type="RESERVATION_EXPIRED",
+                    quantity_changed=-item.quantity,
+                    balance_after=inv.quantity_on_hand,
+                    reference_id=ord.order_number,
+                    notes=f"15-minute checkout lock timeout for order {ord.order_number}"
+                ))
+        ord.order_status = "CANCELLED_EXPIRED"
+        reconciled_count += 1
+
+    if reconciled_count > 0:
+        db.commit()
+
+    return reconciled_count
+
+@router.post("/reconcile-expired-reservations")
+def trigger_reconcile_reservations(db: Session = Depends(get_db)):
+    count = reconcile_expired_reservations(db)
+    return {
+        "success": True,
+        "reconciled_orders_count": count,
+        "message": f"Successfully released stock locks for {count} expired checkout sessions."
+    }
 
 def compute_shipping_matrix(state: str, lga: str, weight_kg: float, subtotal_ngn: float = 0.0):
     state_normalized = state.strip().title()
@@ -150,6 +189,9 @@ def initiate_checkout(
     current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db)
 ):
+    # Auto-release any expired 15-minute stock reservations (FR-INV-02)
+    reconcile_expired_reservations(db)
+
     token = x_session_token or session_token
     # Locate user or guest cart
     cart = None
@@ -301,3 +343,4 @@ def initiate_checkout(
         authorization_url=f"https://checkout.paystack.com/pay/{pay_ref}",
         public_key=settings.PAYSTACK_PUBLIC_KEY
     )
+

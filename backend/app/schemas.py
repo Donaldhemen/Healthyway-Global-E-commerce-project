@@ -286,12 +286,61 @@ class StockAdjustmentRequest(BaseModel):
     reason: str
     notes: Optional[str] = None
 
+class OTPVerifyRequest(BaseModel):
+    identifier: str # Email or Phone
+    otp_code: str
+
 class AdminMetricsResponse(BaseModel):
     total_revenue_ngn: float
     total_orders_count: int
     pending_dispatch_count: int
     low_stock_items_count: int
+    average_order_value_ngn: float = 0.0
+    pending_returns_count: int = 0
     recent_orders: List[OrderSummaryResponse]
+
+class PicklistItem(BaseModel):
+    sku: str
+    product_name: str
+    variant_name: str
+    bin_location: str
+    quantity: int
+    unit_price_ngn: float
+
+class PicklistResponse(BaseModel):
+    order_number: str
+    customer_name: str
+    shipping_destination: str
+    courier_name: str
+    waybill_number: Optional[str] = None
+    created_at: datetime
+    items: List[PicklistItem]
+
+class InvoiceItem(BaseModel):
+    sku: str
+    description: str
+    quantity: int
+    unit_price_ngn: float
+    line_total_ngn: float
+
+class InvoiceResponse(BaseModel):
+    invoice_number: str
+    order_number: str
+    invoice_date: datetime
+    company_name: str = "Healthy Way Global Limited"
+    company_address: str = "Ikeja Central Distribution Hub, Lagos, Nigeria"
+    customer_name: str
+    customer_email: str
+    customer_phone: str
+    shipping_address: str
+    items: List[InvoiceItem]
+    subtotal_ngn: float
+    delivery_fee_ngn: float
+    discount_total_ngn: float
+    grand_total_ngn: float
+    payment_reference: Optional[str] = None
+    payment_status: str
+    waybill_number: Optional[str] = None
 
 class OrderStatusUpdateRequest(BaseModel):
     order_status: str

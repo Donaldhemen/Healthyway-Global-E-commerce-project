@@ -116,3 +116,4 @@ window.NIGERIAN_STATES_AND_LGAS = {
     "Abakaliki", "Afikpo North", "Ezza North", "Ikwo", "Ohaukwu"
   ]
 };
+

@@ -6,7 +6,7 @@ from sqlalchemy import desc, func
 from app.database import get_db
 from app.models import (
     Order, OrderItem, ProductVariant, Inventory, InventoryTransaction,
-    Shipment, ShipmentTrackingEvent, AuditLog, User
+    Shipment, ShipmentTrackingEvent, AuditLog, User, ReturnRequest
 )
 from app.schemas import (
     AdminMetricsResponse, OrderSummaryResponse, StockAdjustmentRequest,
@@ -53,11 +53,17 @@ def get_admin_metrics(
         for o in recent_orders_db
     ]
 
+    # Pending return requests (FR-ADM-01)
+    pending_returns = db.query(ReturnRequest).filter(ReturnRequest.status == "UNDER_REVIEW").count()
+    aov = (revenue_res / total_orders) if total_orders > 0 else 0.0
+
     return AdminMetricsResponse(
         total_revenue_ngn=round(revenue_res, 2),
         total_orders_count=total_orders,
         pending_dispatch_count=pending_dispatch,
         low_stock_items_count=low_stock_count,
+        average_order_value_ngn=round(aov, 2),
+        pending_returns_count=pending_returns,
         recent_orders=recent_orders
     )
 
@@ -245,3 +251,4 @@ def get_audit_logs(
         }
         for l in logs
     ]
+
