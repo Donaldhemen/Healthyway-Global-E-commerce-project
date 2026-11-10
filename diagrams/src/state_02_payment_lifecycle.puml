@@ -1,0 +1,29 @@
+@startuml state_02_payment_lifecycle
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title State Machine Diagram 2: Payment Lifecycle
+
+[*] --> INITIALIZED : API generates transaction reference & Paystack URL
+
+INITIALIZED --> PENDING : Customer redirects to payment gateway modal
+
+PENDING --> SUCCESSFUL : charge.success webhook validated with HMAC signature
+PENDING --> FAILED : Card declined / Insufficient funds / Bank timeout
+PENDING --> ABANDONED : Session expires without customer action
+
+FAILED --> RETRYING : Customer selects alternate card / Bank Transfer / USSD
+RETRYING --> PENDING : New gateway challenge initiated
+RETRYING --> FAILED : Repeated failure
+
+SUCCESSFUL --> REFUND_REQUESTED : Approved product return or order cancellation
+REFUND_REQUESTED --> REFUND_PROCESSING : Paystack Refund API called
+REFUND_PROCESSING --> REFUNDED : Webhook confirms refund credited to customer
+REFUND_PROCESSING --> REFUND_FAILED : Gateway rejects refund (Requires manual transfer)
+
+ABANDONED --> [*]
+FAILED --> [*]
+REFUNDED --> [*]
+REFUND_FAILED --> [*]
+@enduml

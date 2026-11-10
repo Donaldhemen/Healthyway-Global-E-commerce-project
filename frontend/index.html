@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthy Way Global | Nigeria's Premier Recovery & Wellness Gear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-brand-900 text-emerald-100 px-4 py-2 text-xs font-medium text-center border-b border-brand-800 flex flex-wrap items-center justify-center gap-4">
+    <div class="flex items-center gap-1.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span><strong>Free Lagos Delivery</strong> on orders over ₦250,000</span>
+    </div>
+    <span class="hidden md:inline text-brand-700">|</span>
+    <div class="hidden md:flex items-center gap-1">
+      <span>🛡️ <strong>Official 1-Year Nigerian Warranty</strong> on All Recovery Equipment</span>
+    </div>
+    <span class="hidden md:inline text-brand-700">|</span>
+    <div class="flex items-center gap-1">
+      <span>⚡ <strong>Same-Day Dispatch</strong> via GIG Logistics & Kwik</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 transition-all shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        
+        <!-- Logo -->
+        <a href="#" onclick="window.resetFilters(); return false;" class="flex items-center gap-3 group flex-shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-brand-700 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-brand-700/20 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900 block leading-tight">HEALTHY WAY</span>
+            <span class="text-[10px] font-bold tracking-widest text-brand-600 block uppercase">Global Nigeria</span>
+          </div>
+        </a>
+
+        <!-- Search Bar -->
+        <div class="hidden md:flex flex-1 max-w-lg mx-4">
+          <div class="relative w-full">
+            <input 
+              type="text" 
+              id="globalSearchInput" 
+              placeholder="Search massage guns, heated wraps, treadmills..." 
+              class="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm bg-slate-50 focus:bg-white transition-all"
+              onkeydown="if(event.key==='Enter') window.triggerSearch();"
+            >
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <button onclick="window.triggerSearch()" class="absolute inset-y-1 right-1 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-full transition-colors flex items-center justify-center">
+              Search
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Wellness Quiz CTA -->
+          <button onclick="window.openQuizModal()" class="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors text-xs font-semibold shadow-sm">
+            <span>✨</span>
+            <span>Wellness Quiz</span>
+          </button>
+
+          <!-- Track Consignment -->
+          <button onclick="window.openTrackModal()" class="flex items-center gap-1 px-3 py-2 rounded-lg text-slate-600 hover:text-brand-700 hover:bg-slate-100 transition-colors text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+            <span class="hidden sm:inline">Track</span>
+          </button>
+
+          <!-- Comparison Tray -->
+          <button id="comparisonBarBtn" onclick="window.openCompareModal()" class="relative hidden items-center gap-1 px-3 py-2 rounded-lg text-slate-600 hover:text-brand-700 hover:bg-slate-100 transition-colors text-xs font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span class="hidden sm:inline">Compare</span>
+            <span id="compareCountBadge" class="bg-brand-600 text-white rounded-full text-[10px] w-4 h-4 inline-flex items-center justify-center font-bold">0</span>
+          </button>
+
+          <!-- User Account / Auth -->
+          <div class="relative">
+            <button id="userAuthBtn" onclick="window.handleAuthBtnClick()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-xs font-medium">
+              <div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold" id="userAvatar">
+                👤
+              </div>
+              <span id="userNameLabel" class="hidden md:inline">Sign In</span>
+            </button>
+          </div>
+
+          <!-- Cart Drawer Button -->
+          <button onclick="window.openCartDrawer()" class="relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-md shadow-brand-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="cartCountBadge" class="bg-amber-400 text-slate-900 rounded-full text-[11px] font-black px-1.5 py-0.2 min-w-[20px] text-center">0</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Hero Section -->
+  <section class="bg-gradient-to-b from-brand-950 via-slate-900 to-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-emerald-300 text-xs font-semibold backdrop-blur">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Engineered for Nigerian Voltage & Everyday Physical Wellness</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1]">
+            Recover Faster. <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">
+              Live Without Pain.
+            </span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+            Clinical-grade percussion massage guns, heated cervical collars, and pneumatic compression systems. Backed by an official <strong>1-Year Nigerian Warranty</strong> and rapid GIG Logistics nationwide delivery.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#catalogSection" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm shadow-lg shadow-brand-600/30 transition-all hover:translate-y-[-1px]">
+              Explore Wellness Catalog
+            </a>
+            <button onclick="window.openQuizModal()" class="px-6 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-emerald-300 border border-slate-700 font-semibold text-sm transition-all hover:border-brand-500 flex items-center gap-2">
+              <span>✨ Take 60-Sec Quiz</span>
+            </button>
+            <button onclick="window.openAdminModal()" class="px-3.5 py-3.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700/60 text-xs font-medium transition-colors" title="Back-Office Admin Portal">
+              ⚙️ Admin Portal
+            </button>
+          </div>
+
+          <!-- Trust Badges Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-slate-800 text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">💳</span>
+              <div>
+                <p class="font-bold text-white">Paystack Secured</p>
+                <p class="text-slate-400 text-[11px]">Card, Bank Transfer, USSD</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🛡️</span>
+              <div>
+                <p class="font-bold text-white">1-Year Warranty</p>
+                <p class="text-slate-400 text-[11px]">Direct replacement</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🚚</span>
+              <div>
+                <p class="font-bold text-white">GIG Logistics</p>
+                <p class="text-slate-400 text-[11px]">All 36 States + FCT</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🔄</span>
+              <div>
+                <p class="font-bold text-white">7-Day Returns</p>
+                <p class="text-slate-400 text-[11px]">Hassle-free RMA policy</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Feature Card -->
+        <div class="lg:col-span-5">
+          <div class="relative bg-gradient-to-tr from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl overflow-hidden group">
+            <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 bg-amber-400 text-slate-950 font-black text-[11px] rounded-full uppercase tracking-wider">
+                Nigeria #1 Best Seller
+              </span>
+              <span class="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> In Stock (Ikeja Hub)
+              </span>
+            </div>
+
+            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-950/60 mb-5 relative flex items-center justify-center">
+              <img 
+                id="heroFeaturedImg" 
+                src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80" 
+                alt="Massage Gun" 
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              >
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
+            </div>
+
+            <h3 class="text-xl font-bold text-white mb-1">HealthyWay Pro Percussion Massage Gun</h3>
+            <p class="text-xs text-slate-300 mb-4">50 lbs stall force, 6 custom titanium & silicone attachments, 16mm deep tissue penetration.</p>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+              <div>
+                <span class="text-xs text-slate-400 block">Nigerian Retail Price</span>
+                <span class="text-2xl font-black text-white naira-sign">₦55,000.00</span>
+              </div>
+              <button onclick="window.quickAddHeroProduct()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all">
+                Quick Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Category Filter Chips -->
+  <section class="bg-white border-b border-slate-200 py-4 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar py-1" id="categoryChipsContainer">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full" id="catalogSection">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Filter Sidebar -->
+      <aside class="lg:col-span-1 space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              Filter Equipment
+            </h3>
+            <button onclick="window.resetFilters()" class="text-xs text-brand-600 hover:underline font-semibold">
+              Reset
+            </button>
+          </div>
+
+          <!-- Search Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Search Query</label>
+            <input 
+              type="text" 
+              id="sidebarSearchInput" 
+              placeholder="e.g. cervical, percussion..." 
+              class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              oninput="window.handleSearchDebounced(this.value)"
+            >
+          </div>
+
+          <!-- Brand Filter -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Brand</label>
+            <div class="space-y-2 text-xs text-slate-600" id="brandFilterList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Max Price (NGN)</label>
+              <span id="priceRangeLabel" class="text-xs font-bold text-brand-700 naira-sign">₦800,000</span>
+            </div>
+            <input 
+              type="range" 
+              id="priceRangeSlider" 
+              min="20000" 
+              max="800000" 
+              step="10000" 
+              value="800000" 
+              class="w-full accent-brand-600 cursor-pointer"
+              oninput="window.handlePriceSlider(this.value)"
+            >
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>₦20,000</span>
+              <span>₦800,000</span>
+            </div>
+          </div>
+
+          <!-- In-Stock Toggle -->
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">In-Stock Only</span>
+            <input type="checkbox" id="inStockToggle" class="w-4 h-4 text-brand-600 rounded accent-brand-600 cursor-pointer" onchange="window.handleInStockToggle(this.checked)">
+          </div>
+
+        </div>
+
+        <!-- Promotion Voucher Ad Box -->
+        <div class="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-5 text-slate-950 shadow-md">
+          <div class="flex items-center gap-2 mb-2 font-black text-xs uppercase tracking-wider">
+            <span>🎉 Launch Promotion</span>
+          </div>
+          <h4 class="font-extrabold text-base leading-snug mb-1">Save 10% on Clinical Recovery Gear</h4>
+          <p class="text-xs opacity-90 mb-3">Apply voucher code at checkout to claim instant Nigerian Naira discount.</p>
+          <div class="bg-white/90 backdrop-blur rounded-lg p-2.5 flex items-center justify-between">
+            <code class="font-mono font-black text-sm text-slate-900 tracking-wider">RECOVERY10</code>
+            <button onclick="window.copyPromoCode('RECOVERY10')" class="text-xs bg-slate-900 text-white px-2.5 py-1 rounded font-bold hover:bg-slate-800 transition-colors">
+              Copy
+            </button>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Products Grid Section -->
+      <section class="lg:col-span-3 space-y-6">
+        
+        <!-- Sorting and Count Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-600">
+            Showing <strong id="productCountLabel" class="text-slate-900">0</strong> wellness products
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="sortDropdown" class="text-xs text-slate-500 font-medium">Sort by:</label>
+            <select id="sortDropdown" class="text-xs rounded-lg border border-slate-200 py-1.5 px-3 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="window.handleSortChange(this.value)">
+              <option value="newest">Featured / Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating">Highest Customer Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Product Cards Container -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyCatalogState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+          <div class="text-5xl mb-3">🔍</div>
+          <h3 class="text-lg font-bold text-slate-900 mb-1">No recovery gear matches your filters</h3>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto mb-4">Try clearing your search terms or expanding the price range slider.</p>
+          <button onclick="window.resetFilters()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold">
+            Clear All Filters
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 pointer-events-none hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm pointer-events-auto transition-opacity" onclick="window.closeCartDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10 pointer-events-auto">
+      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col drawer-slide-anim">
+        
+        <!-- Cart Header -->
+        <div class="px-6 py-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <h2 class="text-base font-bold text-slate-900">Your Shopping Cart</h2>
+            <span id="drawerItemCountBadge" class="bg-brand-100 text-brand-800 text-xs font-bold px-2 py-0.5 rounded-full">0 items</span>
+          </div>
+          <button onclick="window.closeCartDrawer()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Free Delivery Progress Bar -->
+        <div class="px-6 py-3 bg-brand-50 border-b border-brand-100 text-xs">
+          <div class="flex justify-between font-semibold text-brand-900 mb-1">
+            <span id="freeShippingText">Free Lagos Delivery Progress</span>
+            <span id="freeShippingPercentage">0%</span>
+          </div>
+          <div class="w-full bg-brand-200 h-2 rounded-full overflow-hidden">
+            <div id="freeShippingBar" class="bg-brand-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-4" id="cartItemsList">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-6 bg-slate-50 border-t border-slate-200 space-y-4">
+          <div class="space-y-1.5 text-xs text-slate-600">
+            <div class="flex justify-between">
+              <span>Subtotal</span>
+              <span id="drawerSubtotal" class="font-bold text-slate-900 text-sm naira-sign">₦0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>Shipping (Calculated at next step)</span>
+              <span>GIGL / Kwik Express</span>
+            </div>
+          </div>
+
+          <button id="cartCheckoutBtn" onclick="window.proceedToCheckout()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold rounded-xl text-sm shadow-lg shadow-brand-600/30 transition-all flex items-center justify-center gap-2">
+            <span>Proceed to Checkout</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+
+          <button onclick="window.clearActiveCart()" class="w-full text-center text-xs text-rose-600 hover:underline font-semibold">
+            Clear Cart Items
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Step Nigerian Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeCheckoutModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200">
+      
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-200 flex items-center justify-between z-10">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Complete Nigerian Delivery Checkout</h3>
+          <p class="text-xs text-slate-500">15-minute distributed stock reservation lock activated</p>
+        </div>
+        <button onclick="window.closeCheckoutModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="checkoutForm" onsubmit="window.handleCheckoutSubmit(event)" class="p-6 space-y-6">
+        
+        <!-- Customer Contact Details -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center text-[10px]">1</span>
+            Customer Information
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" id="checkoutName" required placeholder="e.g. Chidi Okonkwo" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Email Address</label>
+              <input type="email" id="checkoutEmail" required placeholder="chidi@example.com" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Phone Number (+234)</label>
+              <input type="tel" id="checkoutPhone" required placeholder="+2348031234567" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Address with Cascading State & LGA -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center text-[10px]">2</span>
+            Nigerian Delivery Address
+          </h4>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Street Address</label>
+              <input type="text" id="checkoutStreet" required placeholder="14 Admiralty Way, Lekki Phase 1" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">State (36 States + FCT)</label>
+                <select id="checkoutState" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500 bg-white" onchange="window.handleStateChange(this.value)">
+                  <!-- Injected via JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Local Govt Area (LGA)</label>
+                <select id="checkoutLGA" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500 bg-white" onchange="window.recalculateShipping()">
+                  <!-- Cascaded via JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">City / Town</label>
+                <input type="text" id="checkoutCity" required placeholder="Lagos" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Carrier Options -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center text-[10px]">3</span>
+            Courier Shipping Option
+          </h4>
+          <div class="space-y-2 text-xs" id="shippingOptionsContainer">
+            <!-- Dynamically populated from /calculate-shipping -->
+          </div>
+        </div>
+
+        <!-- Promo Code Input -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <label class="block font-semibold text-slate-700 text-xs mb-1">Promotional Voucher Code</label>
+          <div class="flex gap-2">
+            <input type="text" id="checkoutPromoInput" placeholder="Try: RECOVERY10" class="flex-1 px-3 py-2 text-xs uppercase rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+            <button type="button" onclick="window.applyPromoCodeFromCheckout()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs">
+              Apply
+            </button>
+          </div>
+          <div id="promoFeedback" class="text-[11px] mt-1.5 font-medium hidden"></div>
+        </div>
+
+        <!-- Payment Channel -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center text-[10px]">4</span>
+            Paystack Payment Gateway Channel
+          </h4>
+          <div class="grid grid-cols-3 gap-3 text-xs">
+            <label class="border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/50">
+              <input type="radio" name="paymentChannel" value="CARD" checked class="accent-brand-600">
+              <span class="font-bold text-slate-800 mt-1">Debit Card</span>
+              <span class="text-[10px] text-slate-500">Mastercard / Visa / Verve</span>
+            </label>
+            <label class="border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/50">
+              <input type="radio" name="paymentChannel" value="BANK_TRANSFER" class="accent-brand-600">
+              <span class="font-bold text-slate-800 mt-1">NIBSS Transfer</span>
+              <span class="text-[10px] text-slate-500">Instant Virtual Bank</span>
+            </label>
+            <label class="border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/50">
+              <input type="radio" name="paymentChannel" value="USSD" class="accent-brand-600">
+              <span class="font-bold text-slate-800 mt-1">Bank USSD</span>
+              <span class="text-[10px] text-slate-500">GTB, Zenith, FirstBank</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="bg-slate-900 text-white p-5 rounded-2xl space-y-2 text-xs">
+          <div class="flex justify-between text-slate-300">
+            <span>Items Subtotal</span>
+            <span id="checkoutSubtotal" class="font-semibold naira-sign">₦0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>Delivery Fee</span>
+            <span id="checkoutShippingFee" class="font-semibold naira-sign">₦0.00</span>
+          </div>
+          <div id="checkoutDiscountRow" class="flex justify-between text-emerald-400 hidden">
+            <span>Voucher Discount</span>
+            <span id="checkoutDiscountTotal" class="font-bold naira-sign">-₦0.00</span>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex justify-between text-sm font-black">
+            <span>Grand Total (Settled in NGN)</span>
+            <span id="checkoutGrandTotal" class="text-emerald-400 text-lg naira-sign">₦0.00</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submitCheckoutBtn" class="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-sm shadow-xl shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+          <span>Authorize Paystack Payment</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Paystack Simulation Modal -->
+  <div id="paystackModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-md"></div>
+    <div class="relative bg-white rounded-3xl max-w-md w-full shadow-2xl modal-content-anim z-10 overflow-hidden border border-slate-200">
+      
+      <!-- Paystack Header -->
+      <div class="bg-[#0ba4db] p-6 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-white text-[#0ba4db] font-black flex items-center justify-center text-sm shadow">
+            P
+          </div>
+          <div>
+            <h4 class="font-extrabold text-sm tracking-wide uppercase">Secured by Paystack</h4>
+            <p class="text-[11px] opacity-90">Healthy Way Global Official Checkout</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs opacity-80 block">Amount Due</span>
+          <span id="paystackModalAmount" class="font-black text-lg naira-sign">₦0.00</span>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs text-slate-700">
+        
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-slate-400 block text-[10px]">PAYMENT REFERENCE</span>
+            <code id="paystackRefDisplay" class="font-mono font-bold text-slate-900">HWG-TXN-XXXX</code>
+          </div>
+          <span class="px-2 py-1 bg-emerald-100 text-emerald-800 font-bold rounded text-[10px]">LIVE AUTH</span>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-slate-600 leading-relaxed">
+            Choose your simulated Nigerian payment channel below to authorize this transaction with test credentials:
+          </p>
+
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-900 space-y-1">
+            <p class="font-bold">✨ Simulated NIBSS Instant Settlement</p>
+            <p class="text-[11px] text-emerald-700">Clicking "Authorize Success" will instantly transition the payment to <strong>SUCCESSFUL</strong>, update order to <strong>PAID</strong>, deduct warehouse inventory, and book the <strong>GIG Logistics Waybill</strong>.</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col gap-2">
+          <button onclick="window.confirmPaystackPayment()" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2">
+            <span>✅ Authorize Success (₦ Settled)</span>
+          </button>
+          <button onclick="window.cancelPaystackPayment()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors">
+            Cancel & Return to Store
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation & Waybill Receipt Modal -->
+  <div id="orderSuccessModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeSuccessModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="text-center space-y-2 mb-6">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl shadow-inner">
+          ✓
+        </div>
+        <h3 class="text-2xl font-black text-slate-900">Order Confirmed & Paid!</h3>
+        <p class="text-xs text-slate-500">Your consignment has been booked with GIG Logistics for dispatch.</p>
+      </div>
+
+      <!-- Waybill Badge Box -->
+      <div class="bg-gradient-to-br from-brand-900 to-slate-900 text-white p-5 rounded-2xl mb-6 shadow-md space-y-3">
+        <div class="flex items-center justify-between text-xs border-b border-slate-700 pb-3">
+          <div>
+            <span class="text-slate-400 block text-[10px]">ORDER NUMBER</span>
+            <span id="successOrderNum" class="font-mono font-bold text-sm text-emerald-400">HWG-ORD-XXXX</span>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-400 block text-[10px]">PAYMENT STATUS</span>
+            <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold rounded text-[10px]">PAID & VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <span class="text-slate-400 block text-[10px]">GIG LOGISTICS WAYBILL</span>
+            <span id="successWaybillNum" class="font-mono font-black text-base text-white tracking-wider">GIGL-LOS-XXXX</span>
+          </div>
+          <button onclick="window.copySuccessWaybill()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">
+            Copy Waybill
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Tracking Milestones -->
+      <div class="space-y-4 mb-6">
+        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Automated Dispatch Milestones</h4>
+        
+        <div class="relative pl-6 space-y-4 border-l-2 border-emerald-500 text-xs">
+          <div class="relative">
+            <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+            <p class="font-bold text-slate-900">Payment Verified via Paystack</p>
+            <p class="text-[11px] text-slate-500">Instant NGN confirmation receipt issued to customer email.</p>
+          </div>
+          <div class="relative">
+            <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+            <p class="font-bold text-slate-900">Warehouse Picklist Generated with Barcode Tags</p>
+            <p class="text-[11px] text-slate-500">Ikeja Main Warehouse - Bin allocated for quality assurance check.</p>
+          </div>
+          <div class="relative">
+            <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-amber-400 border-2 border-white animate-pulse"></span>
+            <p class="font-bold text-slate-900">Ready for GIG Logistics Pickup</p>
+            <p class="text-[11px] text-slate-500">Waybill label attached. Awaiting daily courier dispatch truck.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="window.trackFromSuccess()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs transition-colors">
+          Track Live Waybill
+        </button>
+        <button onclick="window.closeSuccessModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors">
+          Continue Shopping
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Public Consignment Tracking Modal -->
+  <div id="trackModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeTrackModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-lg w-full shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📦</span>
+          <span>GIG Logistics Shipment Tracker</span>
+        </h3>
+        <button onclick="window.closeTrackModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex gap-2 mb-6">
+        <input type="text" id="trackInput" placeholder="Enter Waybill (e.g. GIGL-LOS-...) or Order #" class="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500 font-mono">
+        <button onclick="window.performTracking()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs">
+          Track
+        </button>
+      </div>
+
+      <!-- Tracking Results Container -->
+      <div id="trackResultContainer" class="hidden space-y-4">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Product Detail Modal (PDP) -->
+  <div id="pdpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closePdpModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <button onclick="window.closePdpModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 rounded-lg z-20">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="pdpContent" class="space-y-8">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Side-by-Side Product Comparison Modal -->
+  <div id="compareModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeCompareModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900">Side-by-Side Equipment Comparison</h3>
+          <p class="text-xs text-slate-500">Compare motor stall force, battery life, weight, and official warranty</p>
+        </div>
+        <button onclick="window.closeCompareModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="compareTableContainer" class="overflow-x-auto">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive Wellness Quiz Modal -->
+  <div id="quizModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeQuizModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-xl w-full shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">60-Second Recovery Finder</span>
+          <h3 class="text-lg font-bold text-slate-900">Find Your Targeted Wellness Protocol</h3>
+        </div>
+        <button onclick="window.closeQuizModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="quizStepContainer" class="space-y-4">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Auth Sign In / Register Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="window.closeAuthModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-md w-full shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-lg font-bold text-slate-900" id="authModalTitle">Sign In to Healthy Way Global</h3>
+        <button onclick="window.closeAuthModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Demo Access Buttons -->
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-5 space-y-2 text-xs">
+        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">⚡ Quick Demo One-Click Fill:</span>
+        <div class="flex gap-2">
+          <button onclick="window.fillDemoCredentials('admin')" class="flex-1 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded font-bold text-[11px]">
+            Admin Demo
+          </button>
+          <button onclick="window.fillDemoCredentials('customer')" class="flex-1 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded font-bold text-[11px]">
+            Customer Demo
+          </button>
+        </div>
+      </div>
+
+      <form id="authForm" onsubmit="window.handleAuthSubmit(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Email or Phone (+234)</label>
+          <input type="text" id="authIdentifier" required placeholder="admin@healthywayglobal.ng" class="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="authPassword" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:ring-1 focus:ring-brand-500">
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs transition-colors">
+          Sign In
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Admin Back-Office Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="window.closeAdminModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl modal-content-anim z-10 border border-slate-200 p-6 sm:p-8">
+      
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold mb-1">
+            <span>🛡️</span> EXECUTIVE STAFF BACK-OFFICE
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Operations & Inventory Management Console</h3>
+        </div>
+        <button onclick="window.closeAdminModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="adminModalContent" class="space-y-6">
+        <!-- Injected via JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 text-xs py-12 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 text-white font-extrabold text-base">
+            <span class="text-emerald-500">●</span> HEALTHY WAY GLOBAL
+          </div>
+          <p class="leading-relaxed text-slate-400">
+            Nigeria's clinical-grade recovery and musculoskeletal wellness platform. Tested for 220-240V power fluctuations and tropical climate durability.
+          </p>
+          <p class="text-[11px] text-slate-500">Ikeja Central Distribution Hub, Lagos, Nigeria.</p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-sm mb-3">Equipment Categories</h4>
+          <ul class="space-y-2">
+            <li><a href="#" onclick="window.filterByCategory('percussion-massagers'); return false;" class="hover:text-emerald-400 transition-colors">Percussion Massage Guns</a></li>
+            <li><a href="#" onclick="window.filterByCategory('heated-joint-wraps'); return false;" class="hover:text-emerald-400 transition-colors">Heated Cervical & Lumbar Wraps</a></li>
+            <li><a href="#" onclick="window.filterByCategory('air-compression'); return false;" class="hover:text-emerald-400 transition-colors">Pneumatic Air Compression Boots</a></li>
+            <li><a href="#" onclick="window.filterByCategory('cardio-fitness'); return false;" class="hover:text-emerald-400 transition-colors">Home Treadmills & Cardio</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-sm mb-3">Nigerian Customer Care</h4>
+          <ul class="space-y-2">
+            <li>📞 Phone: +234 800-HEALTHY (0800-4325849)</li>
+            <li>💬 WhatsApp: +234 803 999 0001</li>
+            <li>📧 Email: care@healthywayglobal.ng</li>
+            <li>⏱️ Mon – Sat: 8:00 AM – 6:00 PM WAT</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-sm mb-3">Guarantees & Compliance</h4>
+          <ul class="space-y-2">
+            <li>🔒 Paystack PCI-DSS Level 1 Encrypted</li>
+            <li>🛡️ 1-Year Nigerian Direct Warranty</li>
+            <li>🚚 GIG Logistics Verified Consignments</li>
+            <li>🔄 7-Day Hassle-Free Returns (RMA)</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-8 border-t border-slate-900 flex flex-wrap items-center justify-between gap-4 text-[11px] text-slate-500">
+        <p>&copy; 2026 Healthy Way Global Ltd. All rights reserved. Registered with CAC Nigeria.</p>
+        <p>Prices quoted in Nigerian Naira (NGN / ₦) inclusive of applicable taxes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/static/nigeria-data.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+@startuml erd
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam roundCorner 6
+skinparam shadowing false
+skinparam linetype ortho
+
+title PostgreSQL Relational Entity-Relationship Diagram (3NF Normalized)
+
+entity "users" as users {
+    * id : UUID <<PK>>
+    --
+    * email : VARCHAR(255) <<UNIQUE>>
+    * phone_number : VARCHAR(20) <<UNIQUE>>
+    * password_hash : VARCHAR(255)
+    * is_active : BOOLEAN
+    * is_verified : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "roles" as roles {
+    * id : UUID <<PK>>
+    --
+    * name : VARCHAR(50) <<UNIQUE>>
+    description : TEXT
+    * created_at : TIMESTAMPTZ
+}
+
+entity "permissions" as permissions {
+    * id : UUID <<PK>>
+    --
+    * code : VARCHAR(100) <<UNIQUE>>
+    * resource : VARCHAR(50)
+    * action : VARCHAR(50)
+}
+
+entity "user_roles" as user_roles {
+    * user_id : UUID <<PK, FK>>
+    * role_id : UUID <<PK, FK>>
+    --
+    * assigned_at : TIMESTAMPTZ
+}
+
+entity "role_permissions" as role_permissions {
+    * role_id : UUID <<PK, FK>>
+    * permission_id : UUID <<PK, FK>>
+    --
+    * granted_at : TIMESTAMPTZ
+}
+
+entity "customer_profiles" as customer_profiles {
+    * id : UUID <<PK>>
+    --
+    * user_id : UUID <<FK, UNIQUE>>
+    * first_name : VARCHAR(100)
+    * last_name : VARCHAR(100)
+    loyalty_points : INTEGER
+    interests : JSONB
+    created_at : TIMESTAMPTZ
+}
+
+entity "addresses" as addresses {
+    * id : UUID <<PK>>
+    --
+    * customer_id : UUID <<FK>>
+    * recipient_name : VARCHAR(200)
+    * phone_number : VARCHAR(20)
+    * street_address : TEXT
+    * city : VARCHAR(100)
+    * state : VARCHAR(50)
+    * lga : VARCHAR(100)
+    * is_default_delivery : BOOLEAN
+    created_at : TIMESTAMPTZ
+}
+
+entity "categories" as categories {
+    * id : UUID <<PK>>
+    --
+    parent_id : UUID <<FK>>
+    * name : VARCHAR(150)
+    * slug : VARCHAR(150) <<UNIQUE>>
+    description : TEXT
+    image_url : TEXT
+    * is_active : BOOLEAN
+}
+
+entity "brands" as brands {
+    * id : UUID <<PK>>
+    --
+    * name : VARCHAR(100)
+    * slug : VARCHAR(100) <<UNIQUE>>
+    logo_url : TEXT
+    origin_country : VARCHAR(50)
+}
+
+entity "products" as products {
+    * id : UUID <<PK>>
+    --
+    * category_id : UUID <<FK>>
+    * brand_id : UUID <<FK>>
+    * name : VARCHAR(255)
+    * slug : VARCHAR(255) <<UNIQUE>>
+    short_description : TEXT
+    full_description : TEXT
+    * warranty_months : INTEGER
+    * is_published : BOOLEAN
+    created_at : TIMESTAMPTZ
+}
+
+entity "product_variants" as product_variants {
+    * id : UUID <<PK>>
+    --
+    * product_id : UUID <<FK>>
+    * sku : VARCHAR(100) <<UNIQUE>>
+    * variant_name : VARCHAR(100)
+    * price_ngn : NUMERIC(12,2)
+    compare_at_price_ngn : NUMERIC(12,2)
+    * weight_kg : NUMERIC(8,2)
+    dimensions_cm : VARCHAR(50)
+    * is_active : BOOLEAN
+}
+
+entity "product_images" as product_images {
+    * id : UUID <<PK>>
+    --
+    * product_id : UUID <<FK>>
+    * image_url : TEXT
+    alt_text : VARCHAR(255)
+    * display_order : INTEGER
+    * is_primary : BOOLEAN
+}
+
+entity "product_specifications" as product_specifications {
+    * id : UUID <<PK>>
+    --
+    * product_id : UUID <<FK>>
+    * spec_key : VARCHAR(100)
+    * spec_value : TEXT
+    group_name : VARCHAR(50)
+    display_order : INTEGER
+}
+
+entity "inventories" as inventories {
+    * id : UUID <<PK>>
+    --
+    * product_variant_id : UUID <<FK, UNIQUE>>
+    warehouse_location : VARCHAR(100)
+    * quantity_on_hand : INTEGER
+    * quantity_reserved : INTEGER
+    * reorder_threshold : INTEGER
+    updated_at : TIMESTAMPTZ
+}
+
+entity "inventory_transactions" as inventory_transactions {
+    * id : UUID <<PK>>
+    --
+    * inventory_id : UUID <<FK>>
+    * transaction_type : VARCHAR(50)
+    * quantity_changed : INTEGER
+    * balance_after : INTEGER
+    reference_id : VARCHAR(100)
+    performed_by : UUID <<FK>>
+    * created_at : TIMESTAMPTZ
+}
+
+entity "carts" as carts {
+    * id : UUID <<PK>>
+    --
+    customer_id : UUID <<FK>>
+    session_token : VARCHAR(255) <<UNIQUE>>
+    * expires_at : TIMESTAMPTZ
+    created_at : TIMESTAMPTZ
+}
+
+entity "cart_items" as cart_items {
+    * id : UUID <<PK>>
+    --
+    * cart_id : UUID <<FK>>
+    * product_variant_id : UUID <<FK>>
+    * quantity : INTEGER
+    * unit_price_snapshot : NUMERIC(12,2)
+}
+
+entity "orders" as orders {
+    * id : UUID <<PK>>
+    --
+    * order_number : VARCHAR(50) <<UNIQUE>>
+    * customer_id : UUID <<FK>>
+    * shipping_address_id : UUID <<FK>>
+    * subtotal_ngn : NUMERIC(12,2)
+    * delivery_fee_ngn : NUMERIC(12,2)
+    * discount_total_ngn : NUMERIC(12,2)
+    * grand_total_ngn : NUMERIC(12,2)
+    * order_status : VARCHAR(50)
+    * created_at : TIMESTAMPTZ
+}
+
+entity "order_items" as order_items {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * product_variant_id : UUID <<FK>>
+    * product_name_snapshot : VARCHAR(255)
+    * sku_snapshot : VARCHAR(100)
+    * unit_price_ngn : NUMERIC(12,2)
+    * quantity : INTEGER
+    * line_total_ngn : NUMERIC(12,2)
+}
+
+entity "payments" as payments {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * payment_reference : VARCHAR(100) <<UNIQUE>>
+    * gateway_provider : VARCHAR(50)
+    payment_channel : VARCHAR(50)
+    * amount_ngn : NUMERIC(12,2)
+    * status : VARCHAR(50)
+    verified_at : TIMESTAMPTZ
+}
+
+entity "payment_transactions" as payment_transactions {
+    * id : UUID <<PK>>
+    --
+    * payment_id : UUID <<FK>>
+    gateway_reference : VARCHAR(100)
+    transaction_type : VARCHAR(50)
+    status : VARCHAR(50)
+    raw_response : JSONB
+    created_at : TIMESTAMPTZ
+}
+
+entity "couriers" as couriers {
+    * id : UUID <<PK>>
+    --
+    * name : VARCHAR(100)
+    * code : VARCHAR(50) <<UNIQUE>>
+    api_endpoint : TEXT
+    * is_active : BOOLEAN
+}
+
+entity "shipments" as shipments {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * courier_id : UUID <<FK>>
+    waybill_number : VARCHAR(100) <<UNIQUE>>
+    tracking_url : TEXT
+    * status : VARCHAR(50)
+    dispatched_at : TIMESTAMPTZ
+    estimated_delivery_date : DATE
+}
+
+entity "shipment_tracking_events" as shipment_tracking_events {
+    * id : UUID <<PK>>
+    --
+    * shipment_id : UUID <<FK>>
+    * status_code : VARCHAR(50)
+    status_description : TEXT
+    location : VARCHAR(100)
+    * event_timestamp : TIMESTAMPTZ
+}
+
+entity "promotions" as promotions {
+    * id : UUID <<PK>>
+    --
+    * promo_code : VARCHAR(50) <<UNIQUE>>
+    * discount_type : VARCHAR(20)
+    * discount_value : NUMERIC(10,2)
+    min_order_value_ngn : NUMERIC(12,2)
+    * usage_limit : INTEGER
+    * usage_count : INTEGER
+    * starts_at : TIMESTAMPTZ
+    * expires_at : TIMESTAMPTZ
+}
+
+entity "promotion_redemptions" as promotion_redemptions {
+    * id : UUID <<PK>>
+    --
+    * promotion_id : UUID <<FK>>
+    * order_id : UUID <<FK, UNIQUE>>
+    * customer_id : UUID <<FK>>
+    * discount_amount_applied : NUMERIC(12,2)
+    * redeemed_at : TIMESTAMPTZ
+}
+
+entity "reviews" as reviews {
+    * id : UUID <<PK>>
+    --
+    * product_id : UUID <<FK>>
+    * customer_id : UUID <<FK>>
+    * rating : SMALLINT
+    title : VARCHAR(150)
+    comment : TEXT
+    * is_verified_purchase : BOOLEAN
+    * is_approved : BOOLEAN
+    * created_at : TIMESTAMPTZ
+}
+
+entity "return_requests" as return_requests {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * customer_id : UUID <<FK>>
+    * status : VARCHAR(50)
+    * reason : VARCHAR(100)
+    customer_notes : TEXT
+    * requested_at : TIMESTAMPTZ
+}
+
+entity "return_items" as return_items {
+    * id : UUID <<PK>>
+    --
+    * return_request_id : UUID <<FK>>
+    * order_item_id : UUID <<FK>>
+    * quantity : INTEGER
+    condition_reported : VARCHAR(100)
+    inspection_result : VARCHAR(100)
+}
+
+entity "refunds" as refunds {
+    * id : UUID <<PK>>
+    --
+    return_request_id : UUID <<FK, UNIQUE>>
+    * payment_id : UUID <<FK>>
+    * amount_ngn : NUMERIC(12,2)
+    * status : VARCHAR(50)
+    gateway_refund_id : VARCHAR(100)
+    processed_at : TIMESTAMPTZ
+}
+
+entity "audit_logs" as audit_logs {
+    * id : UUID <<PK>>
+    --
+    user_id : UUID <<FK>>
+    * action : VARCHAR(100)
+    * entity_name : VARCHAR(100)
+    * entity_id : VARCHAR(100)
+    changes_json : JSONB
+    ip_address : VARCHAR(45)
+    * created_at : TIMESTAMPTZ
+}
+
+' Entity Relationships
+users ||--o{ user_roles
+roles ||--o{ user_roles
+roles ||--o{ role_permissions
+permissions ||--o{ role_permissions
+
+users ||--o| customer_profiles
+customer_profiles ||--o{ addresses
+customer_profiles ||--o| carts
+customer_profiles ||--o{ orders
+customer_profiles ||--o{ reviews
+
+categories ||--o{ categories : "parent_id"
+categories ||--o{ products
+brands ||--o{ products
+products ||--|{ product_variants
+products ||--|{ product_images
+products ||--o{ product_specifications
+product_variants ||--|| inventories
+inventories ||--o{ inventory_transactions
+
+carts ||--o{ cart_items
+product_variants ||--o{ cart_items
+
+orders ||--|{ order_items
+product_variants ||--o{ order_items
+addresses ||--o{ orders
+orders ||--|{ payments
+payments ||--|{ payment_transactions
+
+orders ||--o{ shipments
+couriers ||--o{ shipments
+shipments ||--o{ shipment_tracking_events
+
+promotions ||--o{ promotion_redemptions
+orders ||--o| promotion_redemptions
+products ||--o{ reviews
+
+orders ||--o{ return_requests
+return_requests ||--|{ return_items
+order_items ||--o{ return_items
+return_requests ||--o| refunds
+payments ||--o{ refunds
+users ||--o{ audit_logs
+
+@enduml

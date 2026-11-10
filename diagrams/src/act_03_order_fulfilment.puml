@@ -1,0 +1,39 @@
+@startuml act_03_order_fulfilment
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Activity Diagram 3: Warehouse Order Fulfilment Workflow
+
+start
+:Order status changes to 'PAID';
+:Warehouse Dashboard alerts Fulfilment Team;
+:Generate digital Picklist and Packing Slip;
+:Warehouse Staff retrieves items from storage racks;
+:Barcode scan item SKU to verify accurate pick;
+
+if (Item matches order and passes quality check?) then (yes)
+    :Pack item securely with shock-absorbing wellness packaging;
+    :Weigh and measure parcel dimensions;
+    :API call to Courier Partner (GIG Logistics / Kwik);
+    :Print automated shipping waybill with tracking barcode;
+    :Attach waybill to parcel;
+    :Update Order status to 'READY_FOR_PICKUP';
+    
+    :Courier driver arrives at warehouse hub;
+    :Courier scans package and signs digital manifest;
+    :Update Order status to 'DISPATCHED' / 'IN_TRANSIT';
+    :Send automated dispatch alert with tracking link to customer;
+    
+    :Courier completes delivery at customer Nigerian address;
+    :Courier records recipient signature / OTP;
+    :Courier API emits 'DELIVERED' webhook;
+    :Update Order status to 'DELIVERED';
+    :Trigger warranty activation and review invite;
+    stop
+else (no)
+    :Flag damaged or missing stock incident;
+    :Escalate to Inventory Manager for immediate stock reallocation;
+    detach
+endif
+@enduml

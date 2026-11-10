@@ -1,0 +1,438 @@
+@startuml class_diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam classAttributeIconSize 0
+skinparam roundCorner 6
+skinparam shadowing false
+skinparam linetype ortho
+
+title Healthy Way Global - Object-Oriented Domain Model Class Diagram
+
+package "Identity & Access Control" {
+    class User {
+        +id: UUID
+        +email: String
+        +phone_number: String
+        +password_hash: String
+        +is_active: Boolean
+        +is_verified: Boolean
+        +created_at: DateTime
+        +verify_password(raw_pwd: String): Boolean
+        +assign_role(role: Role): Void
+        +has_permission(perm: String): Boolean
+    }
+
+    class Role {
+        +id: UUID
+        +name: String
+        +description: String
+        +created_at: DateTime
+        +add_permission(perm: Permission): Void
+    }
+
+    class Permission {
+        +id: UUID
+        +code: String
+        +resource: String
+        +action: String
+    }
+
+    class UserRole {
+        +user_id: UUID
+        +role_id: UUID
+        +assigned_at: DateTime
+    }
+
+    class RolePermission {
+        +role_id: UUID
+        +permission_id: UUID
+        +granted_at: DateTime
+    }
+
+    class CustomerProfile {
+        +id: UUID
+        +user_id: UUID
+        +first_name: String
+        +last_name: String
+        +loyalty_points: Integer
+        +health_fitness_interests: List<String>
+        +created_at: DateTime
+        +get_full_name(): String
+    }
+
+    class Address {
+        +id: UUID
+        +customer_id: UUID
+        +recipient_name: String
+        +phone_number: String
+        +street_address: String
+        +city: String
+        +state: String
+        +lga: String
+        +is_default_delivery: Boolean
+        +validate_nigerian_lga(): Boolean
+    }
+}
+
+package "Product Catalog & Inventory" {
+    class Category {
+        +id: UUID
+        +parent_id: UUID
+        +name: String
+        +slug: String
+        +description: String
+        +image_url: String
+        +is_active: Boolean
+        +get_breadcrumbs(): List<Category>
+    }
+
+    class Brand {
+        +id: UUID
+        +name: String
+        +slug: String
+        +logo_url: String
+        +origin_country: String
+        +is_active: Boolean
+    }
+
+    class Product {
+        +id: UUID
+        +category_id: UUID
+        +brand_id: UUID
+        +name: String
+        +slug: String
+        +short_description: String
+        +full_description: String
+        +warranty_period_months: Integer
+        +is_published: Boolean
+        +created_at: DateTime
+        +calculate_average_rating(): Float
+        +get_price_range(): Tuple<Decimal, Decimal>
+    }
+
+    class ProductVariant {
+        +id: UUID
+        +product_id: UUID
+        +sku: String
+        +variant_name: String
+        +price_ngn: Decimal
+        +compare_at_price_ngn: Decimal
+        +weight_kg: Float
+        +dimensions_cm: String
+        +is_active: Boolean
+        +is_in_stock(): Boolean
+    }
+
+    class ProductImage {
+        +id: UUID
+        +product_id: UUID
+        +image_url: String
+        +alt_text: String
+        +display_order: Integer
+        +is_primary: Boolean
+    }
+
+    class ProductSpecification {
+        +id: UUID
+        +product_id: UUID
+        +spec_key: String
+        +spec_value: String
+        +group_name: String
+        +display_order: Integer
+    }
+
+    class Inventory {
+        +id: UUID
+        +product_variant_id: UUID
+        +warehouse_location: String
+        +quantity_on_hand: Integer
+        +quantity_reserved: Integer
+        +reorder_threshold: Integer
+        +get_available_quantity(): Integer
+        +reserve_stock(qty: Integer): Boolean
+        +release_reservation(qty: Integer): Void
+        +commit_stock(qty: Integer): Void
+    }
+
+    class InventoryTransaction {
+        +id: UUID
+        +inventory_id: UUID
+        +transaction_type: EnumTransactionType
+        +quantity_changed: Integer
+        +balance_after: Integer
+        +reference_id: String
+        +performed_by: UUID
+        +created_at: DateTime
+    }
+}
+
+package "Cart & Wishlist" {
+    class Cart {
+        +id: UUID
+        +customer_id: UUID
+        +session_token: String
+        +expires_at: DateTime
+        +add_item(variant: ProductVariant, qty: Integer): Void
+        +remove_item(item_id: UUID): Void
+        +calculate_subtotal(): Decimal
+    }
+
+    class CartItem {
+        +id: UUID
+        +cart_id: UUID
+        +product_variant_id: UUID
+        +quantity: Integer
+        +unit_price_snapshot: Decimal
+        +get_line_total(): Decimal
+    }
+
+    class Wishlist {
+        +id: UUID
+        +customer_id: UUID
+        +name: String
+        +created_at: DateTime
+    }
+
+    class WishlistItem {
+        +id: UUID
+        +wishlist_id: UUID
+        +product_id: UUID
+        +added_at: DateTime
+    }
+}
+
+package "Order, Payment & Fulfilment" {
+    class Order {
+        +id: UUID
+        +order_number: String
+        +customer_id: UUID
+        +shipping_address_id: UUID
+        +subtotal_ngn: Decimal
+        +delivery_fee_ngn: Decimal
+        +discount_total_ngn: Decimal
+        +grand_total_ngn: Decimal
+        +order_status: EnumOrderStatus
+        +created_at: DateTime
+        +calculate_totals(): Void
+        +cancel_order(reason: String): Void
+    }
+
+    class OrderItem {
+        +id: UUID
+        +order_id: UUID
+        +product_variant_id: UUID
+        +product_name_snapshot: String
+        +sku_snapshot: String
+        +unit_price_ngn: Decimal
+        +quantity: Integer
+        +line_total_ngn: Decimal
+    }
+
+    class Payment {
+        +id: UUID
+        +order_id: UUID
+        +payment_reference: String
+        +gateway_provider: EnumGatewayProvider
+        +payment_channel: EnumPaymentChannel
+        +amount_ngn: Decimal
+        +status: EnumPaymentStatus
+        +verified_at: DateTime
+        +initiate_transaction(): String
+        +handle_webhook(payload: JSON): Boolean
+    }
+
+    class PaymentTransaction {
+        +id: UUID
+        +payment_id: UUID
+        +gateway_reference: String
+        +transaction_type: EnumTxType
+        +status: String
+        +raw_gateway_response: JSON
+        +created_at: DateTime
+    }
+
+    class Courier {
+        +id: UUID
+        +name: String
+        +code: String
+        +api_endpoint: String
+        +is_active: Boolean
+    }
+
+    class Shipment {
+        +id: UUID
+        +order_id: UUID
+        +courier_id: UUID
+        +waybill_number: String
+        +tracking_url: String
+        +status: EnumShipmentStatus
+        +dispatched_at: DateTime
+        +estimated_delivery_date: Date
+        +generate_waybill(): String
+    }
+
+    class ShipmentTrackingEvent {
+        +id: UUID
+        +shipment_id: UUID
+        +status_code: String
+        +status_description: String
+        +location: String
+        +event_timestamp: DateTime
+    }
+}
+
+package "Marketing, Reviews, Returns & Auditing" {
+    class Promotion {
+        +id: UUID
+        +promo_code: String
+        +discount_type: EnumDiscountType
+        +discount_value: Decimal
+        +min_order_value_ngn: Decimal
+        +usage_limit: Integer
+        +usage_count: Integer
+        +starts_at: DateTime
+        +expires_at: DateTime
+        +is_valid_for_order(order: Order): Boolean
+    }
+
+    class PromotionRedemption {
+        +id: UUID
+        +promotion_id: UUID
+        +order_id: UUID
+        +customer_id: UUID
+        +discount_amount_applied: Decimal
+        +redeemed_at: DateTime
+    }
+
+    class Review {
+        +id: UUID
+        +product_id: UUID
+        +customer_id: UUID
+        +rating: Integer
+        +title: String
+        +comment: String
+        +is_verified_purchase: Boolean
+        +is_approved: Boolean
+        +created_at: DateTime
+    }
+
+    class ReturnRequest {
+        +id: UUID
+        +order_id: UUID
+        +customer_id: UUID
+        +status: EnumReturnStatus
+        +reason: String
+        +customer_notes: String
+        +requested_at: DateTime
+        +review_request(approved: Boolean): Void
+    }
+
+    class ReturnItem {
+        +id: UUID
+        +return_request_id: UUID
+        +order_item_id: UUID
+        +quantity: Integer
+        +condition_reported: String
+        +inspection_result: String
+    }
+
+    class Refund {
+        +id: UUID
+        +return_request_id: UUID
+        +payment_id: UUID
+        +amount_ngn: Decimal
+        +status: EnumRefundStatus
+        +gateway_refund_id: String
+        +processed_at: DateTime
+        +execute_refund(): Boolean
+    }
+
+    class SupportTicket {
+        +id: UUID
+        +customer_id: UUID
+        +order_id: UUID
+        +ticket_number: String
+        +subject: String
+        +priority: EnumPriority
+        +status: EnumTicketStatus
+        +created_at: DateTime
+    }
+
+    class Notification {
+        +id: UUID
+        +user_id: UUID
+        +channel: EnumChannel
+        +recipient: String
+        +subject: String
+        +content: String
+        +is_sent: Boolean
+        +sent_at: DateTime
+    }
+
+    class AuditLog {
+        +id: UUID
+        +user_id: UUID
+        +action: String
+        +entity_name: String
+        +entity_id: String
+        +changes_json: JSON
+        +ip_address: String
+        +created_at: DateTime
+    }
+}
+
+' Relationships & Multiplicities
+User "1" *-- "0..*" UserRole
+Role "1" *-- "0..*" UserRole
+Role "1" *-- "0..*" RolePermission
+Permission "1" *-- "0..*" RolePermission
+
+User "1" -- "0..1" CustomerProfile
+CustomerProfile "1" *-- "0..*" Address
+CustomerProfile "1" -- "0..1" Cart
+CustomerProfile "1" -- "0..*" Wishlist
+CustomerProfile "1" -- "0..*" Order
+CustomerProfile "1" -- "0..*" Review
+CustomerProfile "1" -- "0..*" SupportTicket
+
+Category "0..1" -- "0..*" Category : subcategories
+Category "1" -- "0..*" Product
+Brand "1" -- "0..*" Product
+Product "1" *-- "1..*" ProductVariant
+Product "1" *-- "1..*" ProductImage
+Product "1" *-- "0..*" ProductSpecification
+ProductVariant "1" -- "1" Inventory
+Inventory "1" *-- "0..*" InventoryTransaction
+
+Cart "1" *-- "0..*" CartItem
+ProductVariant "1" -- "0..*" CartItem
+Wishlist "1" *-- "0..*" WishlistItem
+Product "1" -- "0..*" WishlistItem
+
+Order "1" *-- "1..*" OrderItem
+ProductVariant "1" -- "0..*" OrderItem
+Address "1" -- "0..*" Order : shipping_address
+
+Order "1" *-- "1..*" Payment
+Payment "1" *-- "1..*" PaymentTransaction
+
+Order "1" -- "0..*" Shipment
+Courier "1" -- "0..*" Shipment
+Shipment "1" *-- "0..*" ShipmentTrackingEvent
+
+Promotion "1" -- "0..*" PromotionRedemption
+Order "1" -- "0..1" PromotionRedemption
+
+Product "1" *-- "0..*" Review
+
+Order "1" -- "0..*" ReturnRequest
+ReturnRequest "1" *-- "1..*" ReturnItem
+OrderItem "1" -- "0..*" ReturnItem
+ReturnRequest "0..1" -- "0..1" Refund
+Payment "1" -- "0..*" Refund
+
+User "1" -- "0..*" Notification
+User "1" -- "0..*" AuditLog
+
+@enduml

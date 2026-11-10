@@ -1,0 +1,56 @@
+@startuml system_context
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam handwritten false
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam roundCorner 8
+skinparam shadowing false
+
+skinparam rectangle {
+    BackgroundColor #F8FAFC
+    BorderColor #334155
+    FontColor #0F172A
+}
+
+skinparam person {
+    BackgroundColor #E2E8F0
+    BorderColor #1E293B
+    FontColor #0F172A
+}
+
+title System Context Diagram - Healthy Way Global E-Commerce Platform
+
+person "Guest Customer\n(Unregistered)" as Guest
+person "Registered Customer\n(Shopper / Account Holder)" as Customer
+person "Internal Staff\n(Admin, Catalogue, Inventory, Fulfilment, Support)" as Staff
+
+rectangle "Healthy Way Global\nE-Commerce Platform\n[Core System]" as CoreSystem #D1FAE5 {
+    note right of CoreSystem
+        - Product discovery & catalog
+        - Cart & Multi-step Checkout
+        - Order orchestration
+        - Inventory reservation & audit
+        - Returns & Warranty management
+        - Admin & Operations portal
+    end note
+}
+
+rectangle "Payment Service Providers\n(Paystack, Flutterwave)" as PSP #EFF6FF
+rectangle "Logistics & Courier Partners\n(GIG Logistics, Kwik, DHL NG)" as Couriers #FEF3C7
+rectangle "Communication Gateways\n(Termii / Twilio SMS, WhatsApp Business, SendGrid)" as Comms #F3E8FF
+rectangle "Cloud Object Storage & CDN\n(AWS S3 / Cloudinary, Cloudflare)" as CloudStorage #ECFDF5
+
+Guest --> CoreSystem : Discovers wellness products, searches catalog,\nviews specifications, adds to cart
+Customer --> CoreSystem : Manages account, checks out, tracks orders,\nsubmits returns/reviews, logs support tickets
+Staff --> CoreSystem : Manages catalog, reserves/adjusts inventory,\nprocesses shipments, handles refunds & audits
+
+CoreSystem --> PSP : Initializes payments (Card, Bank Transfer, USSD),\nreceives webhook payment verification, issues refunds
+PSP --> CoreSystem : Webhook callbacks (charge.success, refund.processed)
+
+CoreSystem --> Couriers : Generates shipping waybills, books parcel pickup,\nfetches automated tracking event updates
+Couriers --> CoreSystem : Dispatch notifications & milestone tracking webhooks
+
+CoreSystem --> Comms : Triggers transactional emails, order SMS,\nand WhatsApp dispatch/delivery alerts
+CoreSystem --> CloudStorage : Uploads and streams product gallery images,\ntechnical spec sheets, and user invoices
+
+@enduml

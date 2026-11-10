@@ -1,0 +1,288 @@
+import unittest
+import uuid
+from starlette.testclient import TestClient
+from app.main import app
+from app.database import SessionLocal
+from app.models import ProductVariant, Inventory
+
+client = TestClient(app)
+
+class HealthyWayGlobalAPITestCase(unittest.TestCase):
+    def setUp(self):
+        self.session_token = f"test-session-{uuid.uuid4()}"
+
+    def test_01_root_and_health(self):
+        res = client.get("/")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["status"], "ONLINE")
+        self.assertEqual(data["market"], "Nigeria (NGN / ₦)")
+
+        health_res = client.get("/health")
+        self.assertEqual(health_res.status_code, 200)
+        self.assertEqual(health_res.json()["status"], "UP")
+        self.assertEqual(health_res.json()["database"], "HEALTHY")
+
+    def test_02_auth_register_and_login(self):
+        unique_email = f"shopper_{uuid.uuid4().hex[:6]}@healthyway.ng"
+        unique_phone = f"+23480{uuid.uuid4().int % 100000000:08d}"
+
+        # Register
+        reg_payload = {
+            "email": unique_email,
+            "phone_number": unique_phone,
+            "password": "SecurePassword123",
+            "first_name": "Ngozi",
+            "last_name": "Eze"
+        }
+        reg_res = client.post("/api/v1/auth/register", json=reg_payload)
+        self.assertEqual(reg_res.status_code, 201)
+        token_data = reg_res.json()
+        self.assertIn("access_token", token_data)
+        token = token_data["access_token"]
+
+        # Profile /me
+        me_res = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
+        self.assertEqual(me_res.status_code, 200)
+        self.assertEqual(me_res.json()["email"], unique_email)
+
+        # Login
+        login_res = client.post("/api/v1/auth/login", json={
+            "identifier": unique_email,
+            "password": "SecurePassword123"
+        })
+        self.assertEqual(login_res.status_code, 200)
+
+        # Address creation
+        addr_res = client.post("/api/v1/auth/addresses", json={
+            "recipient_name": "Ngozi Eze",
+            "phone_number": unique_phone,
+            "street_address": "Plot 12 Admiralty Way, Lekki",
+            "city": "Lagos",
+            "state": "Lagos",
+            "lga": "Eti-Osa",
+            "is_default": True
+        }, headers={"Authorization": f"Bearer {token}"})
+        self.assertEqual(addr_res.status_code, 201)
+
+    def test_03_catalog_and_discovery(self):
+        # Categories
+        cat_res = client.get("/api/v1/categories")
+        self.assertEqual(cat_res.status_code, 200)
+        cats = cat_res.json()
+        self.assertGreater(len(cats), 0)
+
+        # Brands
+        brand_res = client.get("/api/v1/brands")
+        self.assertEqual(brand_res.status_code, 200)
+        brands = brand_res.json()
+        self.assertGreater(len(brands), 0)
+
+        # Products
+        prod_res = client.get("/api/v1/products")
+        self.assertEqual(prod_res.status_code, 200)
+        prods = prod_res.json()
+        self.assertGreater(len(prods), 0)
+        first_prod = prods[0]
+
+        # Search query
+        search_res = client.get("/api/v1/products?q=massage")
+        self.assertEqual(search_res.status_code, 200)
+        self.assertGreater(len(search_res.json()), 0)
+
+        # Product detail by slug
+        detail_res = client.get(f"/api/v1/products/{first_prod['slug']}")
+        self.assertEqual(detail_res.status_code, 200)
+        detail_data = detail_res.json()
+        self.assertEqual(detail_data["slug"], first_prod["slug"])
+        self.assertIn("variants", detail_data)
+        self.assertIn("specifications", detail_data)
+
+        # Specification comparison
+        comp_res = client.get(f"/api/v1/products/compare?ids={first_prod['id']}")
+        self.assertEqual(comp_res.status_code, 200)
+        self.assertEqual(len(comp_res.json()), 1)
+
+        # Quiz recommendation
+        quiz_res = client.get("/api/v1/quiz/recommendations?pain_point=desk_stiffness")
+        self.assertEqual(quiz_res.status_code, 200)
+        quiz_data = quiz_res.json()
+        self.assertIn("recommended_products", quiz_data)
+
+    def test_04_cart_operations(self):
+        # Fetch any active variant
+        prod_res = client.get("/api/v1/products")
+        first_prod = prod_res.json()[0]
+        detail_res = client.get(f"/api/v1/products/{first_prod['slug']}")
+        variant = detail_res.json()["variants"][0]
+
+        headers = {"X-Session-Token": self.session_token}
+
+        # Empty cart initially
+        cart_res = client.get("/api/v1/cart", headers=headers)
+        self.assertEqual(cart_res.status_code, 200)
+        self.assertEqual(cart_res.json()["total_items"], 0)
+
+        # Add item
+        add_res = client.post("/api/v1/cart/items", json={
+            "product_variant_id": variant["id"],
+            "quantity": 1
+        }, headers=headers)
+        self.assertEqual(add_res.status_code, 200)
+        cart_data = add_res.json()
+        self.assertEqual(cart_data["total_items"], 1)
+        cart_item_id = cart_data["items"][0]["id"]
+
+        # Update quantity
+        upd_res = client.put(f"/api/v1/cart/items/{cart_item_id}", json={
+            "quantity": 2
+        }, headers=headers)
+        self.assertEqual(upd_res.status_code, 200)
+        self.assertEqual(upd_res.json()["total_items"], 2)
+
+        # Delete item
+        del_res = client.delete(f"/api/v1/cart/items/{cart_item_id}", headers=headers)
+        self.assertEqual(del_res.status_code, 200)
+        self.assertEqual(del_res.json()["total_items"], 0)
+
+    def test_05_checkout_and_shipping_matrix(self):
+        # Lagos standard shipping calculation
+        ship_res = client.post("/api/v1/checkout/calculate-shipping", json={
+            "state": "Lagos",
+            "lga": "Ikeja",
+            "total_weight_kg": 1.5
+        })
+        self.assertEqual(ship_res.status_code, 200)
+        options = ship_res.json()["options"]
+        self.assertTrue(any("GIG Logistics" in o["carrier_name"] for o in options))
+        self.assertTrue(any("Kwik" in o["carrier_name"] for o in options))
+
+        # Lagos Free Shipping for orders >= 250k NGN
+        free_ship_res = client.post("/api/v1/checkout/calculate-shipping?subtotal=300000", json={
+            "state": "Lagos",
+            "lga": "Eti-Osa",
+            "total_weight_kg": 2.0
+        })
+        self.assertEqual(free_ship_res.status_code, 200)
+        self.assertTrue(free_ship_res.json()["is_free_shipping"])
+
+        # Abuja / Interstate shipping
+        abuja_res = client.post("/api/v1/checkout/calculate-shipping", json={
+            "state": "Abuja FCT",
+            "lga": "Municipal",
+            "total_weight_kg": 3.0
+        })
+        self.assertEqual(abuja_res.status_code, 200)
+        self.assertFalse(abuja_res.json()["is_free_shipping"])
+
+        # Promo Code: RECOVERY10 (10% off)
+        promo_res = client.post("/api/v1/checkout/apply-promo", json={
+            "promo_code": "RECOVERY10",
+            "subtotal_ngn": 50000.0
+        })
+        self.assertEqual(promo_res.status_code, 200)
+        promo_data = promo_res.json()
+        self.assertEqual(promo_data["discount_amount_ngn"], 5000.0)
+        self.assertEqual(promo_data["new_subtotal_ngn"], 45000.0)
+
+    def test_06_end_to_end_order_and_payment_flow(self):
+        # 1. Add product to cart
+        prod_res = client.get("/api/v1/products")
+        variant = prod_res.json()[0]
+        detail_res = client.get(f"/api/v1/products/{variant['slug']}")
+        chosen_variant = detail_res.json()["variants"][0]
+
+        headers = {"X-Session-Token": self.session_token}
+        client.post("/api/v1/cart/items", json={
+            "product_variant_id": chosen_variant["id"],
+            "quantity": 1
+        }, headers=headers)
+
+        # 2. Initiate checkout
+        checkout_res = client.post("/api/v1/checkout/initiate", json={
+            "customer_name": "Tunde Bakare",
+            "customer_email": "tunde.bakare@example.ng",
+            "customer_phone": "+2348023456789",
+            "shipping_street": "Plot 5 Victoria Island",
+            "shipping_city": "Lagos",
+            "shipping_state": "Lagos",
+            "shipping_lga": "Eti-Osa",
+            "shipping_carrier": "GIG Logistics",
+            "promo_code": "RECOVERY10",
+            "payment_channel": "CARD"
+        }, headers=headers)
+
+        self.assertEqual(checkout_res.status_code, 200)
+        init_data = checkout_res.json()
+        self.assertIn("payment_reference", init_data)
+        self.assertIn("order_number", init_data)
+        pay_ref = init_data["payment_reference"]
+        order_num = init_data["order_number"]
+
+        # 3. Verify Payment
+        verify_res = client.post("/api/v1/payments/verify", json={
+            "payment_reference": pay_ref
+        })
+        self.assertEqual(verify_res.status_code, 200)
+        ver_data = verify_res.json()
+        self.assertTrue(ver_data["success"])
+        self.assertEqual(ver_data["order_status"], "PAID")
+        self.assertIsNotNone(ver_data["waybill_number"])
+        waybill_no = ver_data["waybill_number"]
+
+        # 4. Public Shipment Tracking
+        track_res = client.get(f"/api/v1/orders/track/{waybill_no}")
+        self.assertEqual(track_res.status_code, 200)
+        track_data = track_res.json()
+        self.assertEqual(track_data["waybill_number"], waybill_no)
+        self.assertGreater(len(track_data["events"]), 0)
+
+        # 5. Order detail lookup
+        order_res = client.get(f"/api/v1/orders/{order_num}")
+        self.assertEqual(order_res.status_code, 200)
+        ord_data = order_res.json()
+        self.assertEqual(ord_data["order_status"], "PAID")
+        self.assertEqual(len(ord_data["items"]), 1)
+
+    def test_07_returns_and_admin_metrics(self):
+        # Admin login
+        admin_login = client.post("/api/v1/auth/login", json={
+            "identifier": "admin@healthywayglobal.ng",
+            "password": "AdminPassword@2026"
+        })
+        self.assertEqual(admin_login.status_code, 200)
+        admin_token = admin_login.json()["access_token"]
+        admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+        # Admin metrics
+        metrics_res = client.get("/api/v1/admin/metrics", headers=admin_headers)
+        self.assertEqual(metrics_res.status_code, 200)
+        metrics = metrics_res.json()
+        self.assertIn("total_revenue_ngn", metrics)
+        self.assertIn("total_orders_count", metrics)
+
+        # Admin inventory listing
+        inv_res = client.get("/api/v1/admin/inventory", headers=admin_headers)
+        self.assertEqual(inv_res.status_code, 200)
+        inv_items = inv_res.json()
+        self.assertGreater(len(inv_items), 0)
+        first_variant_id = inv_items[0]["variant_id"]
+
+        # Stock adjustment
+        adj_res = client.post("/api/v1/admin/inventory/adjust", json={
+            "product_variant_id": first_variant_id,
+            "quantity_changed": 10,
+            "reason": "RESTOCK_BATCH_2026_Q4",
+            "notes": "Container shipment received at Ikeja warehouse"
+        }, headers=admin_headers)
+        self.assertEqual(adj_res.status_code, 200)
+        adj_data = adj_res.json()
+        self.assertTrue(adj_data["success"])
+
+        # Audit logs check
+        audit_res = client.get("/api/v1/admin/audit-logs", headers=admin_headers)
+        self.assertEqual(audit_res.status_code, 200)
+        self.assertGreater(len(audit_res.json()), 0)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,39 @@
+@startuml seq_08_inventory_reservation
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as User
+participant "Checkout API" as API
+database "Redis Distributed Lock / TTL" as Redis
+database "PostgreSQL DB" as DB
+participant "Background Worker (Celery)" as Worker
+
+User -> API: Initiates payment for Order #HWG-82910
+API -> Redis: Acquire Lock: variant:PROD-MG-01
+Redis --> API: Lock Acquired
+API -> DB: SELECT quantity_on_hand, quantity_reserved FROM inventories WHERE variant_id = :id FOR UPDATE
+DB --> API: on_hand=15, reserved=3 (available=12)
+
+alt Available < Requested (e.g. requesting 2)
+    API -> Redis: Release Lock
+    API --> User: 409 Conflict ("Insufficient stock. Item was just reserved by another customer.")
+else Available >= Requested
+    API -> DB: UPDATE inventories SET quantity_reserved = quantity_reserved + 2
+    API -> DB: INSERT INTO inventory_transactions (type='RESERVATION', qty=+2, ref='HWG-82910')
+    API -> Redis: SETEX reservation:HWG-82910:PROD-MG-01 (TTL: 900 seconds / 15 mins)
+    API -> Redis: Release Lock
+    API --> User: Reservation Confirmed, Proceed to Payment Gateway
+end
+
+note over Redis, Worker: Scenario A: Customer abandons checkout (TTL Expires)
+Redis -> Worker: KeyExpired event (reservation:HWG-82910:PROD-MG-01)
+Worker -> DB: UPDATE inventories SET quantity_reserved = quantity_reserved - 2
+Worker -> DB: INSERT INTO inventory_transactions (type='RESERVATION_EXPIRED', qty=-2, ref='HWG-82910')
+Worker -> DB: UPDATE orders SET order_status='CANCELLED_EXPIRED'
+
+note over API, DB: Scenario B: Payment Succeeds within 15 mins
+API -> Redis: DEL reservation:HWG-82910:PROD-MG-01
+API -> DB: UPDATE inventories SET quantity_on_hand = quantity_on_hand - 2, quantity_reserved = quantity_reserved - 2
+API -> DB: INSERT INTO inventory_transactions (type='DEDUCTION_FULFILLMENT', qty=-2, ref='HWG-82910')
+@enduml

@@ -1,0 +1,47 @@
+@startuml state_01_order_lifecycle
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title State Machine Diagram 1: Order Lifecycle
+
+[*] --> PENDING_PAYMENT : Customer clicks "Place Order"
+
+PENDING_PAYMENT --> PAID : Payment verified via Gateway Webhook
+PENDING_PAYMENT --> CANCELLED_EXPIRED : 15-minute reservation timer elapsed
+PENDING_PAYMENT --> CANCELLED_USER : Customer cancels checkout
+
+PAID --> PROCESSING : Warehouse staff generates picklist
+PAID --> CANCELLED_REFUNDED : Customer cancels before dispatch (Full Refund)
+
+PROCESSING --> READY_FOR_PICKUP : Package packed and waybill attached
+PROCESSING --> ON_HOLD : Out-of-stock or quality defect flagged
+
+ON_HOLD --> PROCESSING : Defect resolved / replacement picked
+ON_HOLD --> CANCELLED_REFUNDED : Item unavailable
+
+READY_FOR_PICKUP --> DISPATCHED : Courier driver scans and collects parcel
+
+DISPATCHED --> IN_TRANSIT : Courier moves parcel through transport hubs
+
+IN_TRANSIT --> OUT_FOR_DELIVERY : Last-mile courier dispatched to customer address
+
+OUT_FOR_DELIVERY --> DELIVERED : Recipient signs & accepts package
+OUT_FOR_DELIVERY --> DELIVERY_FAILED : Customer unreachable / address not found
+
+DELIVERY_FAILED --> OUT_FOR_DELIVERY : Second delivery attempt scheduled
+DELIVERY_FAILED --> RETURNED_TO_SENDER : 3 failed attempts, parcel returned to hub
+
+DELIVERED --> RETURN_REQUESTED : Customer submits return within 7 days
+DELIVERED --> CLOSED : Return window expires (Order Completed)
+
+RETURN_REQUESTED --> REFUNDED : Return accepted, inspected & refund issued
+RETURN_REQUESTED --> CLOSED : Return rejected or cancelled
+
+CANCELLED_EXPIRED --> [*]
+CANCELLED_USER --> [*]
+CANCELLED_REFUNDED --> [*]
+RETURNED_TO_SENDER --> [*]
+REFUNDED --> [*]
+CLOSED --> [*]
+@enduml

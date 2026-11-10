@@ -1,0 +1,29 @@
+@startuml dfd_level_0
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Data Flow Diagram (DFD) - Level 0: Context Level
+
+actor "Customer" as Cust
+actor "Internal Staff" as Staff
+actor "Payment Gateway\n(Paystack/Flutterwave)" as PSP
+actor "Logistics Partner\n(GIGL/Kwik)" as Courier
+actor "Notification Service\n(Termii/SendGrid)" as Comms
+
+rectangle "0.0\nHealthy Way Global\nE-Commerce Platform" as System #D1FAE5
+
+Cust --> System : Customer Registration, Product Queries,\nCart Commands, Delivery Details, Payment Auth
+System --> Cust : Product Catalogs, Order Confirmation,\nShipment Tracking, Digital Receipts
+
+Staff --> System : Catalog Updates, Stock Adjustments,\nDispatch Commands, Return Approvals
+System --> Staff : Sales Reports, Low-Stock Warnings,\nAudit Trails, RMA Requests
+
+System --> PSP : Payment Initialization, Refund Requests
+PSP --> System : Payment Verification Webhook (charge.success)
+
+System --> Courier : Booking Requests, Consignment Manifests
+Courier --> System : Waybill Numbers, Milestone Updates
+
+System --> Comms : Outbound SMS, WhatsApp & Email Alerts
+@enduml

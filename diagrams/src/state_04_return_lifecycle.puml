@@ -1,0 +1,32 @@
+@startuml state_04_return_lifecycle
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title State Machine Diagram 4: Return Lifecycle
+
+[*] --> REQUESTED : Customer submits return form with photos/video
+
+REQUESTED --> UNDER_REVIEW : Support agent reviews ticket within 24 hours
+
+UNDER_REVIEW --> APPROVED_FOR_RETURN : Return approved, courier collection scheduled
+UNDER_REVIEW --> REJECTED : Does not meet 7-day policy or customer-induced damage
+
+APPROVED_FOR_RETURN --> IN_TRANSIT_TO_WAREHOUSE : Reverse courier collects parcel from customer
+
+IN_TRANSIT_TO_WAREHOUSE --> RECEIVED_AT_WAREHOUSE : Package received by warehouse QA
+
+RECEIVED_AT_WAREHOUSE --> UNDER_INSPECTION : Technician inspects motor, electronics and seals
+
+UNDER_INSPECTION --> INSPECTION_PASSED : Defect confirmed / Product unused with seals intact
+UNDER_INSPECTION --> INSPECTION_FAILED : Physical abuse or missing accessories discovered
+
+INSPECTION_PASSED --> REFUND_TRIGGERED : System initiates payment refund
+INSPECTION_FAILED --> PARCEL_RETURNED_TO_CUSTOMER : Product sent back to customer with inspection report
+
+REFUND_TRIGGERED --> CLOSED : Refund completed
+REJECTED --> CLOSED : Case closed
+PARCEL_RETURNED_TO_CUSTOMER --> CLOSED : Case closed
+
+CLOSED --> [*]
+@enduml

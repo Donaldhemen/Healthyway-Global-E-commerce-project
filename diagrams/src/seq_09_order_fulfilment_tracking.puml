@@ -1,0 +1,40 @@
+@startuml seq_09_order_fulfilment_tracking
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Fulfilment Manager" as Staff
+participant "Admin Portal" as Admin
+participant "Order Fulfilment API" as API
+database "PostgreSQL DB" as DB
+participant "Courier Partner API\n(GIG Logistics / Kwik)" as CourierAPI
+participant "Notification Service" as Notif
+actor "Customer" as Customer
+
+Staff -> Admin: Reviews "Orders Ready for Packing"
+Staff -> Admin: Clicks "Generate Picklist & Packing Slip"
+Admin -> API: POST /api/v1/fulfilment/orders/HWG-82910/pack
+API -> DB: UPDATE orders SET order_status='PROCESSING'
+Staff -> Admin: Enters package dimensions, weight (8.5kg) & clicks "Book Courier Pickup"
+
+Admin -> API: POST /api/v1/fulfilment/orders/HWG-82910/dispatch (courier_id='GIGL')
+API -> CourierAPI: POST /shipments/create (origin='HWG Warehouse Ikeja', dest='Customer Address', weight=8.5)
+CourierAPI --> API: 201 Created (waybill_number='GIGL-WAY-849201', label_url, tracking_url)
+
+API -> DB: INSERT INTO shipments (order_id, courier_id, waybill_number, status='READY_FOR_PICKUP')
+API -> DB: INSERT INTO shipment_tracking_events (status_code='MANIFEST_CREATED', location='Ikeja Hub')
+API -> DB: UPDATE orders SET order_status='DISPATCHED'
+
+API -> Notif: Trigger "Order Dispatched" Alert with Tracking Link
+Notif -> Customer: SMS & WhatsApp: "Your package is on its way via GIG Logistics! Track here: [URL]"
+
+note over CourierAPI, API: Automated Courier Tracking Polling / Webhook
+CourierAPI -> API: POST /api/v1/courier/webhook (status='OUT_FOR_DELIVERY', location='Lagos Island')
+API -> DB: INSERT INTO shipment_tracking_events (status_code='OUT_FOR_DELIVERY', location='Lagos Island')
+API -> Notif: Trigger "Out for Delivery" SMS/WhatsApp notification
+
+CourierAPI -> API: POST /api/v1/courier/webhook (status='DELIVERED', signature='B. Adeleke')
+API -> DB: UPDATE shipments SET status='DELIVERED'
+API -> DB: UPDATE orders SET order_status='DELIVERED'
+API -> Notif: Trigger "Delivery Confirmed & Review Request" email
+@enduml

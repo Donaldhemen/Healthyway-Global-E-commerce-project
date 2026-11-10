@@ -1,0 +1,105 @@
+@startuml component_diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam componentStyle uml2
+
+title Healthy Way Global - Logical Component Diagram
+
+package "Frontend Presentation Layer (React SPA / Responsive Web)" {
+    [Storefront Web UI] as Storefront
+    [Customer Account Portal] as CustPortal
+    [Admin Back-Office Portal] as AdminPortal
+    [State Management (Redux/Zustand)] as StateStore
+    [API Client (Axios / TanStack Query)] as APIClient
+    Storefront --> StateStore
+    CustPortal --> StateStore
+    AdminPortal --> StateStore
+    StateStore --> APIClient
+}
+
+cloud "API Gateway & Security Proxy (NGINX / Cloudflare)" as Gateway {
+    [Rate Limiter & WAF]
+    [SSL/TLS Termination]
+    [Static Asset Cache]
+}
+
+APIClient --> Gateway : HTTPS / JSON REST API
+
+package "Backend Core Application (Python FastAPI Modular Monolith)" {
+    [Auth & RBAC Module] as AuthMod
+    [Product Catalog & Search Module] as CatalogMod
+    [Cart & Pricing Module] as CartMod
+    [Checkout & Shipping Matrix Module] as CheckoutMod
+    [Order Orchestration Module] as OrderMod
+    [Payment Processing Module] as PayMod
+    [Inventory & Reservation Module] as InvMod
+    [Shipment & Tracking Module] as ShipMod
+    [Returns & Warranty Module] as ReturnMod
+    [Notification Service Module] as NotifMod
+    [Audit & Logging Module] as AuditMod
+    
+    Gateway --> AuthMod
+    Gateway --> CatalogMod
+    Gateway --> CartMod
+    Gateway --> CheckoutMod
+    Gateway --> OrderMod
+    Gateway --> PayMod
+    Gateway --> InvMod
+    Gateway --> ShipMod
+    Gateway --> ReturnMod
+    Gateway --> AuditMod
+
+    OrderMod ..> CartMod : reads
+    OrderMod ..> InvMod : reserves / commits
+    OrderMod ..> PayMod : requests payment
+    OrderMod ..> ShipMod : triggers fulfilment
+    OrderMod ..> NotifMod : triggers customer alerts
+    PayMod ..> NotifMod : sends payment receipts
+    ReturnMod ..> PayMod : triggers refunds
+    ReturnMod ..> InvMod : updates quarantine stock
+    
+    AuthMod ..> AuditMod : logs events
+    InvMod ..> AuditMod : logs adjustments
+}
+
+package "Persistence & Caching Infrastructure" {
+    database "PostgreSQL Primary Database\n(Relational 3NF, Full-Text Search)" as Postgres
+    database "Redis In-Memory Store\n(Session, Locks, 15m Cart Timers, Cache)" as Redis
+    [Cloudinary / AWS S3\n(Product Media & Spec Sheets)] as MediaStorage
+    queue "Celery Task Queue\n(Asynchronous Workers)" as CeleryQueue
+}
+
+AuthMod --> Postgres
+CatalogMod --> Postgres
+CartMod --> Postgres
+OrderMod --> Postgres
+PayMod --> Postgres
+InvMod --> Postgres
+ShipMod --> Postgres
+ReturnMod --> Postgres
+AuditMod --> Postgres
+
+CatalogMod --> Redis
+InvMod --> Redis
+CartMod --> Redis
+
+CatalogMod --> MediaStorage
+ReturnMod --> MediaStorage
+
+OrderMod --> CeleryQueue
+NotifMod --> CeleryQueue
+ShipMod --> CeleryQueue
+
+package "External Third-Party Ecosystem" {
+    [Paystack / Flutterwave API] as ExtPay
+    [GIG Logistics / Kwik Couriers] as ExtCourier
+    [Termii SMS / WhatsApp Gateway] as ExtSMS
+    [SendGrid Email API] as ExtEmail
+}
+
+PayMod --> ExtPay : Transaction init & verification
+ShipMod --> ExtCourier : Waybill booking & tracking
+NotifMod --> ExtSMS : SMS & WhatsApp dispatch
+NotifMod --> ExtEmail : Transactional invoices
+@enduml

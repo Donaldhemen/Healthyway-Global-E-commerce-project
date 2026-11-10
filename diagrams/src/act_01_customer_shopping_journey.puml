@@ -1,0 +1,44 @@
+@startuml act_01_customer_shopping_journey
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Activity Diagram 1: Customer Shopping Journey
+
+start
+:Customer visits Healthy Way Global Web App;
+:Browse Categories (Massage, Fitness, Accessories) or Search;
+
+if (Knows specific product?) then (yes)
+    :Enter search query (e.g., "Percussion Massage Gun");
+    :Apply filters (Price NGN, Motor Wattage, Stall Force);
+else (no)
+    :Explore curated bundles & Wellness Quiz;
+    :Browse category grid & top-selling recovery gear;
+endif
+
+:View Product Detail Page (PDP);
+:Inspect High-Res Gallery, Motor Specs, Dimensions & Warranty;
+
+if (Compare specifications?) then (yes)
+    :Add up to 3 products to Comparison Matrix;
+    :Review side-by-side technical table;
+endif
+
+:Select Product Variant (Colour, Speed Levels, Battery Pack);
+
+if (Item in stock?) then (yes)
+    :Click "Add to Cart";
+    :Review Cart Drawer / Page;
+    if (Proceed to Checkout?) then (yes)
+        :Navigate to Multi-Step Checkout;
+        stop
+    else (no)
+        :Continue Shopping;
+        detach
+    endif
+else (no)
+    :Click "Notify Me When In Stock" (SMS/Email alert);
+    stop
+endif
+@enduml

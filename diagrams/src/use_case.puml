@@ -1,0 +1,95 @@
+@startuml use_case
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam roundCorner 8
+skinparam shadowing false
+skinparam actorStyle awesome
+
+left to right direction
+
+actor "Guest Customer" as Guest
+actor "Registered Customer" as Customer
+actor "Administrator" as Admin
+actor "Catalogue Manager" as CatMgr
+actor "Inventory Manager" as InvMgr
+actor "Fulfilment Manager" as FulfilMgr
+actor "Customer Support" as Support
+
+actor "Payment Gateway\n(Paystack/Flutterwave)" as PSP <<System>>
+actor "Logistics Partner\n(GIGL/Kwik)" as Courier <<System>>
+actor "Notification Gateway\n(Termii/SendGrid)" as Notif <<System>>
+
+Guest <|-- Customer
+
+rectangle "Healthy Way Global E-Commerce Platform" {
+    package "Product Discovery & Shopping" {
+        usecase "UC01: Browse & Search Catalog" as UC01
+        usecase "UC02: Compare Specifications" as UC02
+        usecase "UC03: Manage Cart & Apply Promo" as UC03
+        usecase "UC04: Register & Login (OTP/JWT)" as UC04
+        usecase "UC05: Manage Delivery Addresses" as UC05
+        usecase "UC06: Initiate Multi-Step Checkout" as UC06
+        usecase "UC07: Validate Inventory & Reserve" as UC07
+        usecase "UC08: Pay via Card / Transfer / USSD" as UC08
+        usecase "UC09: Verify Payment Webhook" as UC09
+    }
+    
+    package "Post-Purchase & Support" {
+        usecase "UC10: Track Order & Shipments" as UC10
+        usecase "UC11: Submit Product Review & Rating" as UC11
+        usecase "UC12: Request Return & Upload Proof" as UC12
+        usecase "UC13: Manage Support Tickets" as UC13
+    }
+    
+    package "Administration & Operations" {
+        usecase "UC14: Manage Products, Variants & Specs" as UC14
+        usecase "UC15: Manage Stock & View Audit Logs" as UC15
+        usecase "UC16: Fulfill Orders & Book Courier" as UC16
+        usecase "UC17: Inspect Returns & Process Refunds" as UC17
+        usecase "UC18: Configure Roles & Permissions" as UC18
+        usecase "UC19: View Sales & Financial Reports" as UC19
+    }
+}
+
+' Customer associations
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest --> UC04
+
+Customer --> UC05
+Customer --> UC06
+Customer --> UC10
+Customer --> UC11
+Customer --> UC12
+Customer --> UC13
+
+' Includes & Extends
+UC06 ..> UC07 : <<include>>
+UC06 ..> UC08 : <<include>>
+UC08 ..> UC09 : <<include>>
+UC12 ..> UC17 : <<extend>>
+
+' Staff associations
+CatMgr --> UC14
+InvMgr --> UC15
+FulfilMgr --> UC16
+Support --> UC13
+Support --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+
+' External actors
+UC08 --> PSP
+UC09 <-- PSP
+UC16 --> Courier
+UC10 <-- Courier
+UC04 --> Notif
+UC08 --> Notif
+UC10 --> Notif
+
+@enduml

@@ -1,0 +1,35 @@
+@startuml seq_07_order_confirmation
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+participant "Payment Verification Worker" as Worker
+database "PostgreSQL DB" as DB
+participant "Order Service" as OrderSvc
+participant "Notification Service" as NotifSvc
+participant "Termii SMS / WhatsApp API" as SMSGateway
+participant "SendGrid Email API" as EmailGateway
+actor "Customer" as Customer
+
+Worker -> OrderSvc: process_successful_order(order_id)
+OrderSvc -> DB: Fetch Order, Customer Profile, Items & Shipping Address
+DB --> OrderSvc: Order details (Order #HWG-82910, Grand Total: ₦71,000)
+
+OrderSvc -> DB: Empty customer active cart_items
+OrderSvc -> DB: INSERT INTO order_status_history (status='PAID', note='Payment received via Paystack')
+
+OrderSvc -> NotifSvc: queue_order_confirmation(order_id)
+
+par Parallel Notification Dispatch
+    NotifSvc -> EmailGateway: Send HTML Invoice & Order Confirmation PDF
+    EmailGateway --> Customer: Delivers detailed order invoice to email
+    
+    NotifSvc -> SMSGateway: Send SMS notification to +234 phone
+    SMSGateway --> Customer: "Healthy Way Global: Order #HWG-82910 confirmed! We are preparing your shipment."
+    
+    NotifSvc -> SMSGateway: Send WhatsApp confirmation with direct customer support link
+    SMSGateway --> Customer: WhatsApp message with order details & delivery estimate
+end
+
+NotifSvc -> DB: INSERT INTO notifications (channel, status='SENT', timestamp=NOW())
+@enduml

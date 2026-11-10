@@ -1,0 +1,39 @@
+@startuml act_04_inventory_management
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Activity Diagram 4: Product Inventory Management
+
+start
+:Shipment of massage/fitness equipment arrives at warehouse;
+:Inventory Manager inspects shipment against supplier invoice;
+:Log in to HWG Admin Portal;
+:Open "Inventory Replenishment" Module;
+:Select Product Variant SKU;
+:Enter received quantity, batch number and unit cost;
+:System performs atomic database update (quantity_on_hand += received_qty);
+:System inserts audit record into inventory_transactions table;
+
+if (Stock was previously zero?) then (yes)
+    :Trigger back-in-stock alerts to queued customer wishlist emails;
+endif
+
+while (Daily Sales & Reservations occur)
+    :Available stock decrements upon checkout reservations;
+    if (quantity_on_hand <= reorder_threshold?) then (yes)
+        :Trigger automated Low-Stock Alert to Procurement Officer;
+        :Flag SKU in Admin Dashboard;
+    endif
+endwhile
+
+:Monthly physical cycle count conducted;
+if (Physical count matches system balance?) then (yes)
+    :Sign off inventory reconciliation report;
+else (discrepancy detected)
+    :Log shrinkage / damage reason code;
+    :Execute manager-approved inventory adjustment;
+    :Write immutable audit log with staff identity and timestamp;
+endif
+stop
+@enduml

@@ -1,0 +1,84 @@
+@startuml deployment_diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Healthy Way Global - Production Deployment Diagram
+
+node "Customer Devices" {
+    artifact "Mobile Browser (Android / iOS)" as MobBrowser
+    artifact "Desktop Browser (Chrome / Safari / Edge)" as DeskBrowser
+}
+
+node "Internal Admin Workstations" {
+    artifact "Staff Browser (Chrome on HTTPS)" as StaffBrowser
+}
+
+cloud "Edge Network & Security (Cloudflare)" {
+    [DDoS Shield & Web Application Firewall (WAF)] as WAF
+    [Edge CDN (Static JS, CSS, Media Caching)] as CDN
+    [Anycast DNS & SSL Management] as DNS
+}
+
+MobBrowser --> DNS : HTTPS (Port 443)
+DeskBrowser --> DNS : HTTPS (Port 443)
+StaffBrowser --> DNS : HTTPS (Port 443)
+DNS --> WAF
+WAF --> CDN
+
+node "Virtual Private Cloud (VPC) - Production Cluster" {
+    node "Demilitarized Zone (DMZ)" {
+        component "NGINX Reverse Proxy & Load Balancer" as Nginx
+    }
+    
+    node "Application Tier (Docker Swarm / Kubernetes)" {
+        component "FastAPI Web Application\nContainer Instance 1" as App1
+        component "FastAPI Web Application\nContainer Instance 2" as App2
+        component "Celery Background Worker 1\n(Emails, SMS, Webhooks)" as Worker1
+        component "Celery Background Worker 2\n(Tracking Poller, Stock TTL)" as Worker2
+    }
+    
+    node "Data Tier (Private Isolated Subnet)" {
+        database "PostgreSQL 16 High-Availability\nPrimary DB Node" as DBPrimary
+        database "PostgreSQL 16 Read Replica" as DBReplica
+        database "Redis 7 Cluster\n(In-Memory Cache & Distributed Locks)" as RedisCluster
+    }
+}
+
+cloud "Third-Party Cloud Services" {
+    [AWS S3 / Cloudinary (Encrypted Media Storage)] as S3Store
+    [Paystack & Flutterwave Payment APIs] as PayAPIs
+    [GIG Logistics / Kwik Delivery APIs] as CourierAPIs
+    [Termii SMS & WhatsApp Business Gateway] as SMSGateway
+    [SendGrid Transactional Email Service] as EmailGateway
+    [Datadog / Prometheus & Grafana Monitoring] as Monitoring
+}
+
+CDN --> Nginx : Proxied Requests
+Nginx --> App1 : Round-Robin HTTP
+Nginx --> App2 : Round-Robin HTTP
+
+App1 --> RedisCluster
+App2 --> RedisCluster
+App1 --> DBPrimary : Writes
+App2 --> DBPrimary : Writes
+App1 --> DBReplica : Reads
+App2 --> DBReplica : Reads
+
+App1 ..> Worker1 : Dispatches Async Jobs
+App2 ..> Worker2 : Dispatches Async Jobs
+
+Worker1 --> DBPrimary
+Worker2 --> DBPrimary
+Worker1 --> RedisCluster
+Worker2 --> RedisCluster
+
+App1 --> S3Store : Uploads
+Worker1 --> PayAPIs : Verifications / Refunds
+Worker2 --> CourierAPIs : Tracking sync
+Worker1 --> SMSGateway : SMS / WhatsApp
+Worker1 --> EmailGateway : Invoices / Emails
+
+App1 ..> Monitoring : Metrics & APM Traces
+DBPrimary ..> DBReplica : Streaming Replication
+@enduml

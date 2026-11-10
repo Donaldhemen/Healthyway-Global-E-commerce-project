@@ -1,0 +1,45 @@
+@startuml dfd_level_2_checkout
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Data Flow Diagram (DFD) - Level 2: Checkout & Payment Process
+
+actor "Customer" as Cust
+actor "Paystack Gateway" as Gateway
+
+rectangle "4.1 Validate Cart & Addresses" as P41 #EFF6FF
+rectangle "4.2 Calculate Nigerian Shipping Matrix" as P42 #EFF6FF
+rectangle "4.3 Apply Promo & Discount Rules" as P43 #EFF6FF
+rectangle "4.4 Reserve Inventory (15m TTL)" as P44 #EFF6FF
+rectangle "4.5 Initialize Gateway Transaction" as P45 #EFF6FF
+rectangle "4.6 Process Webhook & Reconcile" as P46 #EFF6FF
+
+database "D2: Inventory Table" as D2
+database "D3: Cart Data" as D3
+database "D4: Orders Table" as D4
+database "D7: Promotions Table" as D7
+database "D8: Redis 15m Locks" as D8
+
+Cust --> P41 : Clicks "Checkout"
+P41 <-- D3 : Fetch Cart Items & Prices
+P41 --> P42 : Address details (Lagos, Ikeja)
+P42 --> Cust : Display Shipping Options & Rates
+
+Cust --> P43 : Enter Promo Code
+P43 <--> D7 : Verify Code Validity & Limits
+P43 --> P44 : Finalized Grand Total (₦)
+
+P44 <--> D2 : Check Available Quantity
+P44 --> D8 : Store 15-minute Reservation Key
+
+Cust --> P45 : Confirms payment
+P45 --> Gateway : Send API Charge Payload
+Gateway --> Cust : Render Payment Form
+
+Gateway --> P46 : Webhook (charge.success + HMAC)
+P46 --> D4 : Mark Order 'PAID'
+P46 --> D2 : Commit Stock (Deduct on_hand & reserved)
+P46 --> D8 : Clear Reservation Key
+P46 --> Cust : Order Confirmation & Invoice
+@enduml

@@ -1,0 +1,45 @@
+@startuml seq_06_payment_init_verify
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as User
+participant "Frontend Web App" as Web
+participant "Payment API" as API
+database "PostgreSQL DB" as DB
+database "Redis Cache" as Redis
+participant "Paystack / Flutterwave Gateway" as Gateway
+
+User -> Web: Selects payment method (Card / Bank Transfer / USSD) & clicks "Pay ₦71,000"
+Web -> API: POST /api/v1/payments/initialize (order_id, gateway: "PAYSTACK")
+API -> DB: SELECT order details & verify ORDER_STATUS == 'PENDING_PAYMENT'
+API -> Gateway: POST /transaction/initialize (amount: 7100000 kobo, email, ref, callback_url)
+Gateway --> API: 200 OK (authorization_url, reference: "HWG-TXN-98432")
+API -> DB: INSERT INTO payments (status='INITIALIZED', amount=71000, reference="HWG-TXN-98432")
+API --> Web: 200 OK (authorization_url)
+Web -> User: Redirect to Paystack secure checkout modal / page
+
+User -> Gateway: Completes payment (Card OTP / Bank Transfer / USSD)
+Gateway --> Web: Redirects to /checkout/payment-success?reference=HWG-TXN-98432
+
+par Asynchronous Webhook Verification
+    Gateway -> API: POST /api/v1/payments/webhook (Event: charge.success, Signature: HMAC_SHA512)
+    API -> API: Verify HMAC signature using Paystack Secret Key
+    API -> Redis: SETNX idempotency:HWG-TXN-98432 (prevent duplicate processing)
+    alt First processing of webhook
+        API -> DB: UPDATE payments SET status='SUCCESSFUL', verified_at=NOW()
+        API -> DB: UPDATE orders SET order_status='PAID'
+        API -> DB: Commit reserved inventory (quantity_on_hand -= qty, quantity_reserved -= qty)
+        API -> DB: INSERT INTO inventory_transactions (type='ORDER_FULFILLMENT')
+        API --> Gateway: 200 OK (Webhook Acknowledged)
+    else Duplicate webhook received
+        API --> Gateway: 200 OK (Already Processed)
+    end
+end
+
+Web -> API: GET /api/v1/payments/verify/HWG-TXN-98432
+API -> DB: Check payment status
+DB --> API: Status == 'SUCCESSFUL'
+API --> Web: 200 OK (Payment Verified, Order Confirmed)
+Web --> User: Display Order Confirmation Page with tracking number
+@enduml

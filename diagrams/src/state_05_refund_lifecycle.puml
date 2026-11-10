@@ -1,0 +1,26 @@
+@startuml state_05_refund_lifecycle
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title State Machine Diagram 5: Refund Lifecycle
+
+[*] --> PENDING_APPROVAL : Return inspection passed or pre-dispatch order cancellation
+
+PENDING_APPROVAL --> APPROVED : Finance Manager approves refund amount
+
+PENDING_APPROVAL --> REJECTED : Discrepancy discovered during audit
+
+APPROVED --> PROCESSING : Automated API call made to Paystack / Flutterwave Refund Endpoint
+
+PROCESSING --> COMPLETED : Gateway webhook confirms fund reversal to customer bank/card
+
+PROCESSING --> FAILED : Gateway reversal fails (e.g., closed customer account)
+
+FAILED --> MANUAL_INTERVENTION : Finance team contacts customer for direct NIP bank transfer
+
+MANUAL_INTERVENTION --> COMPLETED : Direct bank transfer completed & receipt uploaded
+
+COMPLETED --> [*]
+REJECTED --> [*]
+@enduml

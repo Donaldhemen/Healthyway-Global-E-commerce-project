@@ -1,0 +1,39 @@
+@startuml seq_02_login
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer / Staff" as User
+participant "Frontend Web App" as Web
+participant "Auth Service / API" as API
+database "PostgreSQL DB" as DB
+database "Redis Cache" as Redis
+
+User -> Web: Enters email/phone & password
+Web -> API: POST /api/v1/auth/login (identifier, password)
+API -> Redis: Check rate-limit (Max 5 attempts / 5 mins)
+alt Rate limit exceeded
+    API --> Web: 429 Too Many Requests ("Account temporarily locked")
+    Web --> User: Display lock notification & retry countdown
+else Within limits
+    API -> DB: SELECT * FROM users WHERE email = :id OR phone = :id
+    alt User not found or inactive
+        API --> Web: 401 Unauthorized ("Invalid credentials")
+        Web --> User: Display error message
+    else User exists
+        API -> API: Verify Argon2id password hash
+        alt Password mismatch
+            API -> Redis: Increment failed attempt counter
+            API --> Web: 401 Unauthorized ("Invalid credentials")
+            Web --> User: Display error message
+        else Password valid
+            API -> DB: SELECT roles & permissions for user
+            API -> API: Issue JWT Access Token & Refresh Token
+            API -> Redis: Store active session & refresh token jti
+            API -> DB: INSERT INTO audit_logs (User login event)
+            API --> Web: 200 OK (JWT Access Token, Refresh Token, User Roles)
+            Web --> User: Authenticated, render personalized navigation
+        end
+    end
+end
+@enduml

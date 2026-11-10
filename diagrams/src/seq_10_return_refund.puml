@@ -1,0 +1,42 @@
+@startuml seq_10_return_refund
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as Customer
+participant "Frontend Web App" as Web
+participant "Returns API" as API
+database "PostgreSQL DB" as DB
+participant "Cloud Storage (S3)" as S3
+actor "Customer Support / Admin" as Staff
+participant "Paystack Refund API" as PSP
+
+Customer -> Web: Navigates to Order History -> Selects "Request Return"
+Web -> API: GET /api/v1/returns/eligibility/HWG-82910
+API -> DB: Check delivery date (Must be <= 7 days from delivery) & item returnable
+DB --> API: Eligible for return
+API --> Web: 200 OK (Eligible Items, Valid Reason Codes)
+
+Customer -> Web: Selects reason ("Defective massager motor"), notes & uploads unboxing video/photos
+Web -> S3: Upload photographic proof
+S3 --> Web: Return asset URLs
+Web -> API: POST /api/v1/returns (order_id, item_id, reason, proof_urls)
+API -> DB: INSERT INTO return_requests (status='UNDER_REVIEW'), return_items
+API --> Web: 201 Created (Return Request Reference #RMA-1049)
+Web --> Customer: "Return request submitted. Our support team will review within 24 hours."
+
+Staff -> API: Reviews RMA-1049 & approves pickup inspection
+API -> DB: UPDATE return_requests SET status='APPROVED_FOR_INSPECTION'
+API --> Customer: Sends reverse-logistics return label & pickup instructions
+
+note over Staff, DB: Warehouse receives item & verifies condition
+Staff -> API: POST /api/v1/returns/RMA-1049/inspect (result='PASSED_DEFECT_CONFIRMED')
+API -> DB: UPDATE return_requests SET status='INSPECTION_PASSED'
+
+Staff -> API: POST /api/v1/returns/RMA-1049/issue-refund
+API -> PSP: POST /refund (transaction_reference='HWG-TXN-98432', amount=71000)
+PSP --> API: 200 OK (refund_id='REF_948201', status='processed')
+API -> DB: INSERT INTO refunds (amount=71000, status='COMPLETED', gateway_refund_id='REF_948201')
+API -> DB: UPDATE orders SET order_status='REFUNDED'
+API -> Customer: Email & SMS notification: "Refund of ₦71,000 processed to your original account."
+@enduml

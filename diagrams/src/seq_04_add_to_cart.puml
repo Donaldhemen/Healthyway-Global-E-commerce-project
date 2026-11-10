@@ -1,0 +1,28 @@
+@startuml seq_04_add_to_cart
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as User
+participant "Frontend Web App" as Web
+participant "Cart API" as API
+database "PostgreSQL DB" as DB
+database "Redis Cache" as Redis
+
+User -> Web: Selects Product Variant (e.g. Carbon Black, 30-Speed) & clicks "Add to Cart"
+Web -> API: POST /api/v1/cart/items (variant_id, quantity: 1, session_token)
+API -> DB: SELECT quantity_on_hand, quantity_reserved FROM inventories WHERE variant_id = :id
+DB --> API: Current stock metrics
+API -> API: Calculate available = (quantity_on_hand - quantity_reserved)
+alt Available quantity < requested quantity
+    API --> Web: 400 Bad Request ("Only X units currently available in stock")
+    Web --> User: Display out-of-stock / low-stock alert banner
+else Stock available
+    API -> DB: UPSERT cart_items (cart_id, variant_id, quantity, unit_price_snapshot)
+    DB --> API: Item updated/inserted
+    API -> DB: Calculate total items and subtotal (₦)
+    DB --> API: Cart summary
+    API --> Web: 200 OK (Updated Cart Object, Subtotal, Line Items)
+    Web --> User: Display mini-cart slider & cart count badge update
+end
+@enduml

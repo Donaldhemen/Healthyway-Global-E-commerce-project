@@ -1,0 +1,32 @@
+@startuml seq_03_browsing_search
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as User
+participant "Frontend Web App" as Web
+participant "Catalog API" as API
+database "PostgreSQL (Full-Text Search)" as DB
+database "Redis Cache" as Redis
+
+User -> Web: Enters search query ("deep tissue massage gun")
+Web -> API: GET /api/v1/products/search?q=deep+tissue&category=massagers&sort=price_asc
+API -> Redis: GET cache_key: search:deep_tissue:massagers
+alt Cache hit
+    Redis --> API: Return cached JSON search results
+    API --> Web: 200 OK (Cached Product Cards, Facets)
+else Cache miss
+    API -> DB: Query products, variants, images with tsvector full-text search & filters
+    DB --> API: Return matching product records & aggregates
+    API -> Redis: SETEX cache_key (TTL: 15 mins, JSON data)
+    API --> Web: 200 OK (Product List, Facets, Total Count, Pagination)
+end
+Web --> User: Renders product grid with Nigerian Naira (₦) pricing & badges
+
+User -> Web: Clicks "Compare Specifications" on 2 massage guns
+Web -> API: GET /api/v1/products/compare?ids=uuid1,uuid2
+API -> DB: Fetch specifications, warranties, motor power, stall force, battery life
+DB --> API: Return structured specification matrix
+API --> Web: 200 OK (Comparison Matrix)
+Web --> User: Displays side-by-side spec comparison table
+@enduml

@@ -1,0 +1,44 @@
+@startuml customer_journey
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Healthy Way Global - End-to-End Customer Journey Map
+
+|Stage 1: Discovery & Awareness|
+:Customer experiences muscle pain or starts home fitness routine;
+:Discovers Healthy Way Global via Google Search, Instagram Ads, or Referral;
+:Lands on responsive homepage;
+:Sees certified genuine brands, Nigerian warranty, and physical Lagos service center;
+
+|Stage 2: Evaluation & Consideration|
+:Searches for "Deep Tissue Massage Gun" or takes "Wellness Product Selector Quiz";
+:Filters by Price (₦), Battery Capacity (mAh), and Stall Force (lbs);
+:Opens Product Detail Page (PDP);
+:Watches technician video demonstration and checks unboxing specs;
+:Compares 2 models side-by-side on the Specification Comparison page;
+:Reads verified Nigerian buyer reviews and warranty terms;
+
+|Stage 3: Decision & Purchase|
+:Adds preferred variant to cart;
+:Enters promo code "HEALTHYWAY10" for 10% discount;
+:Selects Delivery Address (Lagos State, Ikeja LGA);
+:System computes accurate courier shipping fee;
+:15-minute inventory reservation locks item;
+:Completes payment via Paystack (Card / Direct Bank Transfer / USSD);
+:Receives instant WhatsApp and SMS confirmation with Order ID;
+
+|Stage 4: Fulfilment & Delivery|
+:Warehouse team picks, inspects, and securely packs equipment;
+:Courier (GIG Logistics) collects package and scans waybill;
+:Customer receives WhatsApp milestone alerts ("Dispatched", "Out for Delivery");
+:Courier delivers package to customer doorstep;
+:Customer inspects parcel and signs receipt;
+
+|Stage 5: After-Sales, Review & Loyalty|
+:Customer unboxes wellness gear and scans QR code for digital warranty registration;
+:Customer receives automated email on Day 3: "How is your recovery routine going?";
+:Customer leaves 5-star verified review on the platform;
+:Customer earns 500 loyalty points toward future resistance bands or foam roller purchases;
+stop
+@enduml

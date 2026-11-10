@@ -1,0 +1,30 @@
+@startuml seq_05_checkout
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Customer" as User
+participant "Frontend Web App" as Web
+participant "Checkout API" as API
+database "PostgreSQL DB" as DB
+participant "Logistics / Shipping Engine" as ShipEngine
+
+User -> Web: Clicks "Proceed to Checkout"
+Web -> API: GET /api/v1/checkout/summary (cart_id)
+API -> DB: Validate cart items & refresh unit prices
+DB --> API: Cart verified
+API --> Web: 200 OK (Order Summary, Saved Addresses)
+
+User -> Web: Selects delivery address (State: Lagos, LGA: Ikeja)
+Web -> API: POST /api/v1/checkout/calculate-shipping (address_id, cart_id)
+API -> ShipEngine: Calculate volumetric weight & delivery zone rate
+ShipEngine --> API: Shipping fee = ₦3,500 (Standard Express 2-3 Days)
+API --> Web: 200 OK (Delivery Fee, Updated Total, Available Shipping Options)
+
+User -> Web: Applies promo code "HEALTHY10"
+Web -> API: POST /api/v1/checkout/apply-promo (code: "HEALTHY10", cart_id)
+API -> DB: Validate promo validity, start/end dates, min order value & usage limits
+DB --> API: Valid 10% discount on fitness gear
+API --> Web: 200 OK (Discount: ₦7,500, New Grand Total: ₦71,000)
+Web --> User: Renders finalized breakdown: Subtotal + Shipping - Discount = Grand Total
+@enduml

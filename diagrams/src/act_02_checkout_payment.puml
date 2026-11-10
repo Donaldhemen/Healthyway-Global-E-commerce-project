@@ -1,0 +1,48 @@
+@startuml act_02_checkout_payment
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Activity Diagram 2: Checkout and Payment Workflow
+
+start
+:Customer begins Checkout;
+if (User authenticated?) then (yes)
+    :Load saved Nigerian delivery addresses;
+else (no)
+    :Prompt Guest Email or Fast Phone OTP Login;
+    :Provide recipient name and delivery phone number;
+endif
+
+:Select Delivery State and Local Government Area (LGA);
+:System computes delivery fee based on volumetric weight and zone;
+
+if (Has Promo Code?) then (yes)
+    :Enter Coupon Code;
+    :Validate expiration, minimum spend & single-use rules;
+    :Apply discount deduction to grand total;
+endif
+
+:Customer clicks "Proceed to Payment";
+:System locks stock in Redis (15-minute reservation timer);
+
+:Select Payment Gateway Channel (Card, Bank Transfer, USSD);
+:Initialize Paystack / Flutterwave transaction;
+
+:Customer completes payment challenge (3D Secure OTP / Transfer);
+
+if (Payment Success verified via Webhook?) then (yes)
+    :Mark Order as 'PAID';
+    :Permanently deduct inventory balance;
+    :Record Inventory Transaction audit trail;
+    :Generate VAT Invoice & Packing Waybill;
+    :Send Instant SMS, WhatsApp & Email confirmations;
+    :Display Order Success Screen;
+    stop
+else (Payment Failed or Cancelled)
+    :Record payment failure code;
+    :Release reserved inventory back to pool;
+    :Display failure explanation & offer alternative payment method;
+    stop
+endif
+@enduml

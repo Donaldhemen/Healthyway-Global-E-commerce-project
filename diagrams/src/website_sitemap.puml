@@ -1,0 +1,76 @@
+@startuml website_sitemap
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+skinparam rectangle {
+    BackgroundColor #F8FAFC
+    BorderColor #334155
+}
+
+title Healthy Way Global - Complete Website Sitemap Hierarchy
+
+rectangle "Healthy Way Global Storefront" as Root {
+    rectangle "Homepage\n(Hero, Categories, Best Sellers, Quiz, Trust Badges)" as Home
+    
+    rectangle "Product Discovery" as Discovery {
+        rectangle "Category Listing (PLP)\n- Massage Equipment\n- Fitness & Cardio\n- Weights & Strength\n- Yoga & Recovery" as PLP
+        rectangle "Product Detail Page (PDP)\n- Gallery & Video\n- Spec Matrix\n- Warranty Info\n- Verified Reviews" as PDP
+        rectangle "Product Comparison\n(Side-by-side spec comparison)" as Compare
+        rectangle "Wellness Recommendation Quiz\n(Pain-point based matching)" as Quiz
+        rectangle "Search Results Page\n(Faceted filtering, sorting)" as Search
+    }
+    
+    rectangle "Shopping & Checkout" as Checkout {
+        rectangle "Cart Drawer / Page\n(Line items, Promo code, Subtotal)" as Cart
+        rectangle "Multi-Step Checkout\n- Delivery Address (State/LGA)\n- Shipping Method\n- Payment Gateway (Paystack)" as StepCheckout
+        rectangle "Order Confirmation\n(Order #, Summary, Tracking Link)" as Confirm
+    }
+    
+    rectangle "Customer Account Portal" as Account {
+        rectangle "My Profile (Personal & Phone OTP)" as Profile
+        rectangle "Order History & Status" as Orders
+        rectangle "Live Order Tracking" as Tracking
+        rectangle "Saved Addresses (State/LGA)" as Addresses
+        rectangle "Wishlist" as Wishlist
+        rectangle "Returns & RMA Center" as Returns
+        rectangle "Support Tickets & Live Chat" as Tickets
+    }
+    
+    rectangle "Informational & Trust" as Info {
+        rectangle "About Healthy Way Global" as About
+        rectangle "Warranty & Service Centers" as Warranty
+        rectangle "Delivery & Shipping Rates (Nigeria)" as ShippingInfo
+        rectangle "7-Day Return & Refund Policy" as ReturnPolicy
+        rectangle "Terms & Conditions / NDPA Privacy" as Legal
+        rectangle "Contact Us & Store Locations" as Contact
+    }
+}
+
+rectangle "Admin Back-Office Portal (Secure Staff Area)" as AdminRoot {
+    rectangle "Executive Dashboard (Sales NGN, Orders, Low Stock Alerts)" as AdminDash
+    rectangle "Product & Catalog Management (Categories, Brands, Variants, Specs)" as AdminCat
+    rectangle "Inventory Control (Warehouse stock, Cycle counts, Audit logs)" as AdminInv
+    rectangle "Order Fulfilment (Picklists, Waybill booking, Courier sync)" as AdminOrders
+    rectangle "Customer Management (Profiles, Addresses, Purchase history)" as AdminCust
+    rectangle "Promotions & Discounts (Coupons, Flash sales, Min spend)" as AdminPromos
+    rectangle "Returns & Warranty Management (Inspections, Paystack refunds)" as AdminReturns
+    rectangle "RBAC & Staff Administration (Roles, Permissions, Activity audit)" as AdminRBAC
+    rectangle "Financial & Analytics Reports (Sales, Tax, Courier performance)" as AdminReports
+}
+
+Root --> Home
+Home --> Discovery
+Home --> Checkout
+Home --> Account
+Home --> Info
+
+AdminRoot --> AdminDash
+AdminDash --> AdminCat
+AdminDash --> AdminInv
+AdminDash --> AdminOrders
+AdminDash --> AdminCust
+AdminDash --> AdminPromos
+AdminDash --> AdminReturns
+AdminDash --> AdminRBAC
+AdminDash --> AdminReports
+@enduml

@@ -1,0 +1,43 @@
+@startuml seq_01_registration
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+autonumber
+
+actor "Guest Customer" as User
+participant "Frontend Web App" as Web
+participant "Auth Service / API" as API
+participant "Notification Gateway\n(Termii SMS/SendGrid)" as Notif
+database "PostgreSQL DB" as DB
+database "Redis Cache" as Redis
+
+User -> Web: Enters registration details (Email, Phone, Password, Name)
+Web -> API: POST /api/v1/auth/register
+API -> DB: Check email/phone uniqueness
+alt Email or Phone already exists
+    DB --> API: Record found
+    API --> Web: 409 Conflict ("Email or phone already registered")
+    Web --> User: Display error message
+else Unique user
+    API -> API: Hash password (Argon2id/Bcrypt)
+    API -> DB: INSERT INTO users (is_verified = FALSE), customer_profiles
+    API -> Redis: Store generated 6-digit OTP (TTL: 10 mins)
+    API -> Notif: Send OTP SMS to Nigerian phone (+234) & Email
+    Notif --> User: Deliver OTP code via SMS / Email
+    API --> Web: 201 Created ("Verification OTP sent")
+    Web --> User: Display OTP verification screen
+end
+
+User -> Web: Enters 6-digit OTP code
+Web -> API: POST /api/v1/auth/verify-otp (code, user_id)
+API -> Redis: Validate OTP code
+alt Valid OTP
+    Redis --> API: Match verified
+    API -> DB: UPDATE users SET is_verified = TRUE, is_active = TRUE
+    API -> API: Generate JWT Access Token (15m) & Refresh Token (7d)
+    API --> Web: 200 OK (Tokens, Customer Profile)
+    Web --> User: Redirect to Onboarding / Welcome Dashboard
+else Invalid or Expired OTP
+    API --> Web: 400 Bad Request ("Invalid or expired OTP")
+    Web --> User: Display OTP error with Resend option
+end
+@enduml

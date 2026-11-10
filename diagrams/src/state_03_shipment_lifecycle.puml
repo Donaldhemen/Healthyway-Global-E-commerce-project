@@ -1,0 +1,29 @@
+@startuml state_03_shipment_lifecycle
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title State Machine Diagram 3: Shipment Lifecycle
+
+[*] --> UNFULFILLED : Order marked as 'PAID'
+
+UNFULFILLED --> READY_FOR_PICKUP : Packing completed & Waybill generated
+
+READY_FOR_PICKUP --> PICKED_UP : Courier driver collects parcel from warehouse
+
+PICKED_UP --> IN_TRANSIT : Parcel arrives at courier regional sorting facility
+
+IN_TRANSIT --> ARRIVED_AT_DESTINATION_HUB : Transferred to customer's State hub (e.g. Abuja Hub)
+
+ARRIVED_AT_DESTINATION_HUB --> OUT_FOR_DELIVERY : Assigned to local delivery courier van/bike
+
+OUT_FOR_DELIVERY --> DELIVERED : Recipient accepts parcel & signs waybill
+
+OUT_FOR_DELIVERY --> ATTEMPT_FAILED : Customer unavailable / Phone switched off
+
+ATTEMPT_FAILED --> OUT_FOR_DELIVERY : Next-day re-delivery scheduled
+ATTEMPT_FAILED --> RETURNED_TO_SENDER : Max 3 attempts exceeded, parcel returned
+
+DELIVERED --> [*]
+RETURNED_TO_SENDER --> [*]
+@enduml

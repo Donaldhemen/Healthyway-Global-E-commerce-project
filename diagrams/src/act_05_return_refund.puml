@@ -1,0 +1,53 @@
+@startuml act_05_return_refund
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Activity Diagram 5: Return and Refund Processing Workflow
+
+start
+:Customer requests Return via Account Dashboard;
+:Validate delivery window (<= 7 calendar days since delivery);
+
+if (Within 7-day policy & eligible category?) then (yes)
+    :Customer selects return reason and attaches photos/unboxing video;
+    :Create ReturnRequest record with status 'UNDER_REVIEW';
+    :Support Team reviews submitted evidence within 24 hours;
+    
+    if (Claim justified?) then (yes)
+        :Approve return for pickup inspection;
+        :Generate reverse logistics courier waybill;
+        :Courier collects parcel from customer address;
+        :Warehouse receives returned equipment;
+        :Technical team conducts physical and functional test;
+        
+        if (Product in acceptable return condition?) then (yes)
+            :Mark ReturnRequest as 'INSPECTION_PASSED';
+            :Initiate automated refund via Paystack/Flutterwave API;
+            if (Refund successful?) then (yes)
+                :Insert completed Refund record;
+                :Update Order status to 'REFUNDED';
+                :Return item to refurbished/open-box stock or quarantine;
+                :Notify customer of completed bank transfer / card reversal;
+                stop
+            else (gateway refund error)
+                :Escalate to Finance Admin for manual bank transfer;
+                stop
+            endif
+        else (Damaged by customer / missing parts)
+            :Mark ReturnRequest as 'INSPECTION_FAILED';
+            :Document rejection report with photos;
+            :Return parcel back to customer;
+            stop
+        endif
+    else (no)
+        :Reject return request with detailed explanation;
+        :Send rejection email/SMS to customer;
+        stop
+    endif
+else (no)
+    :Decline request immediately due to expiration of 7-day return window;
+    :Direct customer to Manufacturer Warranty Support channel;
+    stop
+endif
+@enduml

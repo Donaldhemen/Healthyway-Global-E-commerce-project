@@ -1,0 +1,52 @@
+@startuml dfd_level_1
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica", "Arial", sans-serif
+
+title Data Flow Diagram (DFD) - Level 1: Major Processes
+
+actor "Customer" as Cust
+actor "Staff" as Staff
+actor "Payment Gateway" as PSP
+actor "Courier Partner" as Courier
+
+rectangle "1.0\nAuthentication\n& Profile Mgmt" as P1 #E2E8F0
+rectangle "2.0\nCatalog Discovery\n& Comparison" as P2 #E2E8F0
+rectangle "3.0\nCart & Reservation\nManagement" as P3 #E2E8F0
+rectangle "4.0\nCheckout &\nPayment Processing" as P4 #E2E8F0
+rectangle "5.0\nOrder Fulfilment\n& Dispatch" as P5 #E2E8F0
+rectangle "6.0\nReturns, Warranty\n& Support" as P6 #E2E8F0
+
+database "D1: Users & Profiles" as D1
+database "D2: Products & Inventory" as D2
+database "D3: Carts & Active Sessions" as D3
+database "D4: Orders & Transactions" as D4
+database "D5: Shipments & Tracking" as D5
+database "D6: Returns & Refunds" as D6
+
+Cust --> P1 : Credentials, OTP
+P1 <--> D1 : Read/Write User Data
+
+Cust --> P2 : Search queries, spec comparisons
+P2 <-- D2 : Read catalog, variants & specs
+Staff --> D2 : Update stock, add products
+
+Cust --> P3 : Add/Edit cart items
+P3 <--> D3 : Store active cart lines
+P3 <--> D2 : Check & reserve stock levels
+
+Cust --> P4 : Finalize order, choose delivery & pay
+P4 --> D4 : Store Order & Payment records
+P4 <--> PSP : Payment verification webhooks
+
+Staff --> P5 : Pack & dispatch orders
+P5 <--> D4 : Update order status to DISPATCHED
+P5 --> D5 : Create shipment & store waybill
+P5 <--> Courier : Manifest booking & tracking sync
+
+Cust --> P6 : Submit RMA & evidence
+P6 <--> D6 : Store return inspection records
+Staff --> P6 : Inspect item & approve refund
+P6 --> PSP : Issue refund
+P6 --> D2 : Restock inspected item
+@enduml
