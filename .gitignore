@@ -5,3 +5,4 @@ __pycache__/
 *.db-journal
 node_modules/
 .DS_Store
+plantuml.jar
