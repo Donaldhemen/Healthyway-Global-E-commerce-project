@@ -338,6 +338,150 @@ class HealthyWayGlobalAPITestCase(unittest.TestCase):
         self.assertEqual(otp_res.status_code, 200)
         self.assertIn("access_token", otp_res.json())
 
+    def test_09_returns_rma_lifecycle_and_order_status_progression(self):
+        # Admin credentials
+        admin_login = client.post("/api/v1/auth/login", json={
+            "identifier": "admin@healthywayglobal.ng",
+            "password": "AdminPassword@2026"
+        })
+        token = admin_login.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        # 1. Create a fresh order for RMA testing
+        prod_res = client.get("/api/v1/products")
+        variant_id = prod_res.json()[0]["id"]
+        detail_res = client.get(f"/api/v1/products/{prod_res.json()[0]['slug']}")
+        chosen_variant = detail_res.json()["variants"][0]
+
+        cart_token = f"rma-test-session-{uuid.uuid4()}"
+        client.post("/api/v1/cart/items", json={
+            "product_variant_id": chosen_variant["id"],
+            "quantity": 1
+        }, headers={"X-Session-Token": cart_token})
+
+        checkout_res = client.post("/api/v1/checkout/initiate", json={
+            "customer_name": "Chioma Obi",
+            "customer_email": "chioma.obi@example.ng",
+            "customer_phone": "+2348098765432",
+            "shipping_street": "15 Marina Road",
+            "shipping_city": "Lagos",
+            "shipping_state": "Lagos",
+            "shipping_lga": "Lagos Island",
+            "payment_channel": "BANK_TRANSFER"
+        }, headers={"X-Session-Token": cart_token})
+        self.assertEqual(checkout_res.status_code, 200)
+        order_num = checkout_res.json()["order_number"]
+        pay_ref = checkout_res.json()["payment_reference"]
+
+        # Confirm payment
+        client.post("/api/v1/payments/verify", json={"payment_reference": pay_ref})
+
+        # 2. Update order status to DISPATCHED and DELIVERED via Admin API
+        disp_res = client.put(f"/api/v1/admin/orders/{order_num}/status", json={
+            "order_status": "DISPATCHED",
+            "notes": "Consignment dispatched via GIG Logistics van",
+            "tracking_status_code": "OUT_FOR_DELIVERY",
+            "tracking_description": "Courier en route to recipient address",
+            "tracking_location": "Victoria Island Delivery Hub"
+        }, headers=headers)
+        self.assertEqual(disp_res.status_code, 200)
+        self.assertEqual(disp_res.json()["new_status"], "DISPATCHED")
+
+        deliv_res = client.put(f"/api/v1/admin/orders/{order_num}/status", json={
+            "order_status": "DELIVERED",
+            "notes": "Customer signed delivery manifest",
+            "tracking_status_code": "DELIVERED",
+            "tracking_description": "Delivered successfully to customer",
+            "tracking_location": "Customer Residence, Marina"
+        }, headers=headers)
+        self.assertEqual(deliv_res.status_code, 200)
+        self.assertEqual(deliv_res.json()["new_status"], "DELIVERED")
+
+        # 3. File Return Request (FR-RET-01, FR-RET-02)
+        rma_res = client.post("/api/v1/returns", json={
+            "order_id": order_num,
+            "reason": "MALFUNCTION_DEFECT",
+            "customer_notes": "Unit does not power on after unboxing. Uploaded diagnostic video.",
+            "proof_media_url": "https://storage.healthywayglobal.ng/proofs/unboxing_defect_01.mp4"
+        }, headers=headers)
+        self.assertEqual(rma_res.status_code, 201)
+        rma_data = rma_res.json()
+        self.assertEqual(rma_data["status"], "UNDER_REVIEW")
+        rma_id = rma_data["id"]
+
+        # List returns
+        list_rma = client.get("/api/v1/returns", headers=headers)
+        self.assertEqual(list_rma.status_code, 200)
+        self.assertTrue(any(r["id"] == rma_id for r in list_rma.json()))
+
+        # 4. Admin RMA Sign-Off & Refund Approval (FR-RET-03, FR-RET-04)
+        decision_res = client.post(f"/api/v1/returns/{rma_id}/decision", json={
+            "decision": "REFUNDED",
+            "admin_notes": "Technical inspection completed at Ikeja center. Factory power board defect confirmed. Refund approved."
+        }, headers=headers)
+        self.assertEqual(decision_res.status_code, 200)
+        self.assertEqual(decision_res.json()["status"], "REFUNDED")
+
+        # Check order status is now REFUNDED
+        updated_order = client.get(f"/api/v1/orders/{order_num}", headers=headers).json()
+        self.assertEqual(updated_order["order_status"], "REFUNDED")
+
+    def test_10_reviews_and_brute_force_lockout(self):
+        # 1. Product review submission (FR-CUST-04)
+        prod_res = client.get("/api/v1/products")
+        first_prod = prod_res.json()[0]
+        prod_id = first_prod["id"]
+        prod_slug = first_prod["slug"]
+
+        rev_res = client.post(f"/api/v1/products/{prod_id}/reviews", json={
+            "rating": 5,
+            "title": "Outstanding lumbar therapy!",
+            "comment": "Eliminated my lower back spasms after 10 days of daily sessions."
+        })
+        self.assertEqual(rev_res.status_code, 201)
+        self.assertEqual(rev_res.json()["rating"], 5)
+
+        # Verify review appears in product detail
+        detail_res = client.get(f"/api/v1/products/{prod_slug}")
+        self.assertEqual(detail_res.status_code, 200)
+        reviews = detail_res.json()["reviews"]
+        self.assertTrue(any(r["title"] == "Outstanding lumbar therapy!" for r in reviews))
+
+        # 2. Brute-force account lockout test (FR-AUTH-06)
+        lockout_email = f"brute_victim_{uuid.uuid4().hex[:6]}@healthyway.ng"
+        reg_res = client.post("/api/v1/auth/register", json={
+            "email": lockout_email,
+            "phone_number": f"+23480{uuid.uuid4().int % 100000000:08d}",
+            "password": "ValidPassword@2026",
+            "first_name": "Security",
+            "last_name": "Tester"
+        })
+        self.assertEqual(reg_res.status_code, 201)
+
+        # Attempt 4 failed logins -> should return 401
+        for i in range(4):
+            fail_res = client.post("/api/v1/auth/login", json={
+                "identifier": lockout_email,
+                "password": "WrongPassword123"
+            })
+            self.assertEqual(fail_res.status_code, 401)
+
+        # 5th attempt -> triggers 429 Too Many Requests (15-minute lockout)
+        fifth_res = client.post("/api/v1/auth/login", json={
+            "identifier": lockout_email,
+            "password": "WrongPassword123"
+        })
+        self.assertEqual(fifth_res.status_code, 429)
+        self.assertIn("locked", fifth_res.json()["detail"].lower())
+
+        # 6th attempt (even with CORRECT password) should remain locked (429)
+        locked_res = client.post("/api/v1/auth/login", json={
+            "identifier": lockout_email,
+            "password": "ValidPassword@2026"
+        })
+        self.assertEqual(locked_res.status_code, 429)
+        self.assertIn("locked", locked_res.json()["detail"].lower())
+
 if __name__ == "__main__":
     unittest.main()
 

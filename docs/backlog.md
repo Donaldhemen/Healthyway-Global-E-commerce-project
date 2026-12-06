@@ -55,6 +55,16 @@
 ## 3. Automated Test Verification
 
 All unit and integration test suites run automatically against SQLite / PostgreSQL test fixtures:
-- `backend/tests/test_api.py`: **7/7 Test Suites Passing (100% Green)**
-- Test execution time: ~3.2 seconds
-- Scope: Authentication, Catalog search, Cart mutations, Shipping matrix, Stock reservation, Payment confirmation, GIGL Waybill generation, Tracking milestones, Admin KPIs, Stock replenishment audit logging.
+- `backend/tests/test_api.py`: **10/10 Test Suites Passing (100% Green)**
+- Test execution time: ~9.2 seconds
+- Scope:
+  1. `test_01_root_and_health`: Dual-mode Root HTML/JSON & database `/health` check.
+  2. `test_02_auth_register_and_login`: Nigerian phone normalization (`+234`), bcrypt hashing, JWT issuance, profile, addresses.
+  3. `test_03_catalog_and_discovery`: Categories, brands, faceted search, PDP slug resolution, specs comparison, 60-second wellness quiz.
+  4. `test_04_cart_operations`: Guest/User session carts, item mutations, real-time available stock boundary enforcement.
+  5. `test_05_checkout_and_shipping_matrix`: Nigerian shipping matrix (Lagos vs interstate), free shipping >= ₦250k (`BR-03`), promo code discount engine (`RECOVERY10`).
+  6. `test_06_end_to_end_order_and_payment_flow`: Cart to checkout, 15-min stock lock, Paystack payment verification, automated GIG Logistics waybill (`GIGL-LOS-...`), public tracking milestones, order snapshotting.
+  7. `test_07_returns_and_admin_metrics`: Executive KPI dashboard (GMV, order volume, return rate), inventory monitoring, stock adjustment, immutable audit logging.
+  8. `test_08_invoice_picklist_and_reconciliation`: Commercial invoice generation (`FR-CUST-01`), digital warehouse picklist with bin allocations (`FR-ORD-03`), 15-minute stock reservation auto-reconciler (`FR-INV-02`), wishlist toggle/listing (`FR-CUST-03`), OTP verification (`FR-AUTH-03`).
+  9. `test_09_returns_rma_lifecycle_and_order_status_progression`: Dispatch/delivery transitions, 7-day post-delivery RMA filing with proof video/photo URL (`FR-RET-01`, `FR-RET-02`), staff QA inspection and refund sign-off (`FR-RET-03`, `FR-RET-04`).
+  10. `test_10_reviews_and_brute_force_lockout`: Verified customer review submission and PDP rating display (`FR-CUST-04`), 5-consecutive failed login lockout triggering 15-minute HTTP 429 restriction (`FR-AUTH-06`).
